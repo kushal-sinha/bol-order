@@ -28,6 +28,8 @@ const SAMPLES = [
   'Dedh kilo chini aur paav kilo pyaz',
   'Ande 12 kar do',
   'Oil nahi chahiye',
+  'Anna 2 kilo akki mattu ondu dozen motte kodi',
+  'ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ',
   'भैया दो किलो चावल और एक दर्जन अंडे',
   'Amul 2 packet',
   'Bhaiya dukaan khuli hai?',

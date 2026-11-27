@@ -1,79 +1,658 @@
 {
   "shop": {
     "name": "Sharma Kirana Store",
-    "city": "Lucknow",
+    "city": "Bengaluru",
     "upiId": "demo.kirana@example",
     "owner": "Ramesh Sharma"
   },
   "products": [
-    { "id": "fortune-sunflower", "name": "Fortune Sunflower Oil", "brand": "Fortune", "category": "oil", "default": true,
-      "aliases": ["sun oil", "sunflower oil", "sunflower tel", "fortune tel", "refined oil", "refined", "tel", "oil", "सनफ्लावर तेल"],
-      "variants": [{ "sku": "fso-1l", "size": 1000, "unit": "ml", "price": 155, "inStock": true, "default": true }, { "sku": "fso-5l", "size": 5000, "unit": "ml", "price": 740, "inStock": true }] },
-    { "id": "saffola-gold", "name": "Saffola Gold Oil", "brand": "Saffola", "category": "oil",
-      "aliases": ["saffola", "saffola tel", "saffola oil", "gold oil"],
-      "variants": [{ "sku": "sg-1l", "size": 1000, "unit": "ml", "price": 190, "inStock": true, "default": true }] },
-    { "id": "fortune-mustard", "name": "Fortune Kachi Ghani Mustard Oil", "brand": "Fortune", "category": "oil",
-      "aliases": ["sarson ka tel", "sarson tel", "mustard oil", "kachi ghani", "sarso tel", "सरसों का तेल"],
-      "variants": [{ "sku": "fmo-1l", "size": 1000, "unit": "ml", "price": 175, "inStock": true, "default": true }] },
-    { "id": "aashirvaad-atta", "name": "Aashirvaad Atta", "brand": "Aashirvaad", "category": "atta", "default": true,
-      "aliases": ["aata", "atta", "gehun ka aata", "gehu aata", "wheat flour", "flour", "kanik", "godhuma pindi", "आटा"],
-      "variants": [{ "sku": "aa-5kg", "size": 5000, "unit": "g", "price": 260, "inStock": true, "default": true }, { "sku": "aa-10kg", "size": 10000, "unit": "g", "price": 500, "inStock": true }] },
-    { "id": "india-gate-rice", "name": "India Gate Basmati Rice", "brand": "India Gate", "category": "rice", "default": true,
-      "aliases": ["chawal", "chaawal", "rice", "basmati", "arisi", "tandul", "bhaat", "चावल"],
-      "variants": [{ "sku": "ig-1kg", "size": 1000, "unit": "g", "price": 120, "inStock": true, "default": true }, { "sku": "ig-5kg", "size": 5000, "unit": "g", "price": 560, "inStock": true }] },
-    { "id": "toor-dal", "name": "Toor Dal", "brand": "Loose", "category": "dal", "default": true,
-      "aliases": ["toor dal", "arhar dal", "arhar", "tuvar dal", "dal", "daal", "paruppu", "तूर दाल", "अरहर दाल"],
-      "variants": [{ "sku": "td-1kg", "size": 1000, "unit": "g", "price": 160, "inStock": true, "default": true, "loose": true }] },
-    { "id": "moong-dal", "name": "Moong Dal", "brand": "Loose", "category": "dal",
-      "aliases": ["moong dal", "mung dal", "moong", "पीली मूंग"],
-      "variants": [{ "sku": "md-1kg", "size": 1000, "unit": "g", "price": 140, "inStock": true, "default": true, "loose": true }] },
-    { "id": "sugar", "name": "Sugar", "brand": "Loose", "category": "sugar", "default": true,
-      "aliases": ["chini", "cheeni", "shakkar", "sugar", "sakhar", "sakkarai", "चीनी"],
-      "variants": [{ "sku": "su-1kg", "size": 1000, "unit": "g", "price": 45, "inStock": true, "default": true, "loose": true }] },
-    { "id": "tata-salt", "name": "Tata Salt", "brand": "Tata", "category": "salt", "default": true,
-      "aliases": ["namak", "salt", "mith", "uppu", "नमक"],
-      "variants": [{ "sku": "ts-1kg", "size": 1000, "unit": "g", "price": 28, "inStock": true, "default": true }] },
-    { "id": "amul-taaza", "name": "Amul Taaza Milk", "brand": "Amul", "category": "milk", "default": true,
-      "aliases": ["doodh", "dudh", "milk", "amul doodh", "paal", "दूध"],
-      "variants": [{ "sku": "at-500", "size": 500, "unit": "ml", "price": 28, "inStock": true, "default": true }, { "sku": "at-1l", "size": 1000, "unit": "ml", "price": 56, "inStock": true }] },
-    { "id": "amul-butter", "name": "Amul Butter", "brand": "Amul", "category": "dairy",
-      "aliases": ["butter", "makhan", "makkhan", "मक्खन"],
-      "variants": [{ "sku": "ab-100", "size": 100, "unit": "g", "price": 58, "inStock": true, "default": true }, { "sku": "ab-500", "size": 500, "unit": "g", "price": 275, "inStock": true }] },
-    { "id": "eggs", "name": "Eggs", "brand": "Farm fresh", "category": "eggs", "default": true,
-      "aliases": ["ande", "anda", "anday", "egg", "eggs", "andi", "muttai", "अंडे", "अंडा"],
-      "variants": [{ "sku": "eg-1", "size": 1, "unit": "pc", "price": 7, "inStock": true, "default": true }] },
-    { "id": "britannia-bread", "name": "Britannia Bread", "brand": "Britannia", "category": "bread", "default": true,
-      "aliases": ["bread", "double roti", "pav", "ब्रेड"],
-      "variants": [{ "sku": "bb-400", "size": 400, "unit": "g", "price": 45, "inStock": true, "default": true }] },
-    { "id": "parle-g", "name": "Parle-G Biscuit", "brand": "Parle", "category": "biscuit", "default": true,
-      "aliases": ["parle g", "parle", "biscuit", "biskut", "glucose biscuit", "बिस्कुट"],
-      "variants": [{ "sku": "pg-100", "size": 100, "unit": "g", "price": 10, "inStock": true, "default": true }] },
-    { "id": "maggi", "name": "Maggi Noodles", "brand": "Nestle", "category": "noodles",
-      "aliases": ["maggi", "maggie", "magi", "noodles", "मैगी"],
-      "variants": [{ "sku": "mg-70", "size": 70, "unit": "g", "price": 14, "inStock": false, "default": true }] },
-    { "id": "yippee", "name": "Yippee Noodles", "brand": "Sunfeast", "category": "noodles", "default": true,
-      "aliases": ["yippee", "yippie", "noodles"],
-      "variants": [{ "sku": "yp-70", "size": 70, "unit": "g", "price": 15, "inStock": true, "default": true }] },
-    { "id": "tata-tea", "name": "Tata Tea Premium", "brand": "Tata", "category": "tea", "default": true,
-      "aliases": ["chai patti", "chai", "chaipatti", "tea", "tea leaves", "चाय पत्ती"],
-      "variants": [{ "sku": "tt-250", "size": 250, "unit": "g", "price": 140, "inStock": true, "default": true }] },
-    { "id": "surf-excel", "name": "Surf Excel Detergent", "brand": "Surf Excel", "category": "detergent", "default": true,
-      "aliases": ["surf", "surf excel", "washing powder", "detergent", "sarf"],
-      "variants": [{ "sku": "se-1kg", "size": 1000, "unit": "g", "price": 140, "inStock": true, "default": true }] },
-    { "id": "lux-soap", "name": "Lux Soap", "brand": "Lux", "category": "soap", "default": true,
-      "aliases": ["lux", "sabun", "soap", "nahane ka sabun", "साबुन"],
-      "variants": [{ "sku": "lx-1", "size": 1, "unit": "pc", "price": 38, "inStock": true, "default": true }] },
-    { "id": "colgate", "name": "Colgate Toothpaste", "brand": "Colgate", "category": "toothpaste", "default": true,
-      "aliases": ["colgate", "toothpaste", "manjan", "paste"],
-      "variants": [{ "sku": "cg-100", "size": 100, "unit": "g", "price": 55, "inStock": true, "default": true }] },
-    { "id": "onion", "name": "Onion", "brand": "Loose", "category": "vegetables", "default": true,
-      "aliases": ["pyaz", "pyaaz", "kanda", "onion", "vengayam", "प्याज"],
-      "variants": [{ "sku": "on-1kg", "size": 1000, "unit": "g", "price": 40, "inStock": true, "default": true, "loose": true }] },
-    { "id": "potato", "name": "Potato", "brand": "Loose", "category": "vegetables",
-      "aliases": ["aloo", "alu", "batata", "potato", "urulai", "आलू"],
-      "variants": [{ "sku": "po-1kg", "size": 1000, "unit": "g", "price": 30, "inStock": true, "default": true, "loose": true }] },
-    { "id": "tomato", "name": "Tomato", "brand": "Loose", "category": "vegetables",
-      "aliases": ["tamatar", "tomato", "thakkali", "टमाटर"],
-      "variants": [{ "sku": "tm-1kg", "size": 1000, "unit": "g", "price": 35, "inStock": true, "default": true, "loose": true }] }
+    {
+      "id": "fortune-sunflower",
+      "name": "Fortune Sunflower Oil",
+      "brand": "Fortune",
+      "category": "oil",
+      "default": true,
+      "aliases": [
+        "sun oil",
+        "sunflower oil",
+        "sunflower tel",
+        "fortune tel",
+        "refined oil",
+        "refined",
+        "tel",
+        "oil",
+        "सनफ्लावर तेल",
+        "enne",
+        "sunflower enne",
+        "adige enne",
+        "ಎಣ್ಣೆ",
+        "ಸನ್‌ಫ್ಲವರ್ ಎಣ್ಣೆ"
+      ],
+      "variants": [
+        {
+          "sku": "fso-1l",
+          "size": 1000,
+          "unit": "ml",
+          "price": 155,
+          "inStock": true,
+          "default": true
+        },
+        {
+          "sku": "fso-5l",
+          "size": 5000,
+          "unit": "ml",
+          "price": 740,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "saffola-gold",
+      "name": "Saffola Gold Oil",
+      "brand": "Saffola",
+      "category": "oil",
+      "aliases": [
+        "saffola",
+        "saffola tel",
+        "saffola oil",
+        "gold oil",
+        "saffola enne"
+      ],
+      "variants": [
+        {
+          "sku": "sg-1l",
+          "size": 1000,
+          "unit": "ml",
+          "price": 190,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "fortune-mustard",
+      "name": "Fortune Kachi Ghani Mustard Oil",
+      "brand": "Fortune",
+      "category": "oil",
+      "aliases": [
+        "sarson ka tel",
+        "sarson tel",
+        "mustard oil",
+        "kachi ghani",
+        "sarso tel",
+        "सरसों का तेल",
+        "sasive enne",
+        "ಸಾಸಿವೆ ಎಣ್ಣೆ"
+      ],
+      "variants": [
+        {
+          "sku": "fmo-1l",
+          "size": 1000,
+          "unit": "ml",
+          "price": 175,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "aashirvaad-atta",
+      "name": "Aashirvaad Atta",
+      "brand": "Aashirvaad",
+      "category": "atta",
+      "default": true,
+      "aliases": [
+        "aata",
+        "atta",
+        "gehun ka aata",
+        "gehu aata",
+        "wheat flour",
+        "flour",
+        "kanik",
+        "godhuma pindi",
+        "आटा",
+        "godhi hittu",
+        "hittu",
+        "ಗೋಧಿ ಹಿಟ್ಟು"
+      ],
+      "variants": [
+        {
+          "sku": "aa-5kg",
+          "size": 5000,
+          "unit": "g",
+          "price": 260,
+          "inStock": true,
+          "default": true
+        },
+        {
+          "sku": "aa-10kg",
+          "size": 10000,
+          "unit": "g",
+          "price": 500,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "india-gate-rice",
+      "name": "India Gate Basmati Rice",
+      "brand": "India Gate",
+      "category": "rice",
+      "default": true,
+      "aliases": [
+        "chawal",
+        "chaawal",
+        "rice",
+        "basmati",
+        "arisi",
+        "tandul",
+        "bhaat",
+        "चावल",
+        "akki",
+        "basmati akki",
+        "ಅಕ್ಕಿ"
+      ],
+      "variants": [
+        {
+          "sku": "ig-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 120,
+          "inStock": true,
+          "default": true
+        },
+        {
+          "sku": "ig-5kg",
+          "size": 5000,
+          "unit": "g",
+          "price": 560,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "toor-dal",
+      "name": "Toor Dal",
+      "brand": "Loose",
+      "category": "dal",
+      "default": true,
+      "aliases": [
+        "toor dal",
+        "arhar dal",
+        "arhar",
+        "tuvar dal",
+        "dal",
+        "daal",
+        "paruppu",
+        "तूर दाल",
+        "अरहर दाल",
+        "togari bele",
+        "bele",
+        "ತೊಗರಿ ಬೇಳೆ"
+      ],
+      "variants": [
+        {
+          "sku": "td-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 160,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "moong-dal",
+      "name": "Moong Dal",
+      "brand": "Loose",
+      "category": "dal",
+      "aliases": [
+        "moong dal",
+        "mung dal",
+        "moong",
+        "पीली मूंग",
+        "hesaru bele",
+        "ಹೆಸರು ಬೇಳೆ"
+      ],
+      "variants": [
+        {
+          "sku": "md-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 140,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "sugar",
+      "name": "Sugar",
+      "brand": "Loose",
+      "category": "sugar",
+      "default": true,
+      "aliases": [
+        "chini",
+        "cheeni",
+        "shakkar",
+        "sugar",
+        "sakhar",
+        "sakkarai",
+        "चीनी",
+        "sakkare",
+        "ಸಕ್ಕರೆ"
+      ],
+      "variants": [
+        {
+          "sku": "su-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 45,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "tata-salt",
+      "name": "Tata Salt",
+      "brand": "Tata",
+      "category": "salt",
+      "default": true,
+      "aliases": [
+        "namak",
+        "salt",
+        "mith",
+        "uppu",
+        "नमक",
+        "ಉಪ್ಪು"
+      ],
+      "variants": [
+        {
+          "sku": "ts-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 28,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "amul-taaza",
+      "name": "Amul Taaza Milk",
+      "brand": "Amul",
+      "category": "milk",
+      "default": true,
+      "aliases": [
+        "doodh",
+        "dudh",
+        "milk",
+        "amul doodh",
+        "paal",
+        "दूध",
+        "haalu",
+        "ಹಾಲು"
+      ],
+      "variants": [
+        {
+          "sku": "at-500",
+          "size": 500,
+          "unit": "ml",
+          "price": 28,
+          "inStock": true,
+          "default": true
+        },
+        {
+          "sku": "at-1l",
+          "size": 1000,
+          "unit": "ml",
+          "price": 56,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "amul-butter",
+      "name": "Amul Butter",
+      "brand": "Amul",
+      "category": "dairy",
+      "aliases": [
+        "butter",
+        "makhan",
+        "makkhan",
+        "मक्खन",
+        "benne",
+        "ಬೆಣ್ಣೆ"
+      ],
+      "variants": [
+        {
+          "sku": "ab-100",
+          "size": 100,
+          "unit": "g",
+          "price": 58,
+          "inStock": true,
+          "default": true
+        },
+        {
+          "sku": "ab-500",
+          "size": 500,
+          "unit": "g",
+          "price": 275,
+          "inStock": true
+        }
+      ]
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs",
+      "brand": "Farm fresh",
+      "category": "eggs",
+      "default": true,
+      "aliases": [
+        "ande",
+        "anda",
+        "anday",
+        "egg",
+        "eggs",
+        "andi",
+        "muttai",
+        "अंडे",
+        "अंडा",
+        "motte",
+        "mottey",
+        "ಮೊಟ್ಟೆ"
+      ],
+      "variants": [
+        {
+          "sku": "eg-1",
+          "size": 1,
+          "unit": "pc",
+          "price": 7,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "britannia-bread",
+      "name": "Britannia Bread",
+      "brand": "Britannia",
+      "category": "bread",
+      "default": true,
+      "aliases": [
+        "bread",
+        "double roti",
+        "pav",
+        "ब्रेड"
+      ],
+      "variants": [
+        {
+          "sku": "bb-400",
+          "size": 400,
+          "unit": "g",
+          "price": 45,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "parle-g",
+      "name": "Parle-G Biscuit",
+      "brand": "Parle",
+      "category": "biscuit",
+      "default": true,
+      "aliases": [
+        "parle g",
+        "parle",
+        "biscuit",
+        "biskut",
+        "glucose biscuit",
+        "बिस्कुट",
+        "ಬಿಸ್ಕತ್ತು"
+      ],
+      "variants": [
+        {
+          "sku": "pg-100",
+          "size": 100,
+          "unit": "g",
+          "price": 10,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "maggi",
+      "name": "Maggi Noodles",
+      "brand": "Nestle",
+      "category": "noodles",
+      "aliases": [
+        "maggi",
+        "maggie",
+        "magi",
+        "noodles",
+        "मैगी"
+      ],
+      "variants": [
+        {
+          "sku": "mg-70",
+          "size": 70,
+          "unit": "g",
+          "price": 14,
+          "inStock": false,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "yippee",
+      "name": "Yippee Noodles",
+      "brand": "Sunfeast",
+      "category": "noodles",
+      "default": true,
+      "aliases": [
+        "yippee",
+        "yippie",
+        "noodles"
+      ],
+      "variants": [
+        {
+          "sku": "yp-70",
+          "size": 70,
+          "unit": "g",
+          "price": 15,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "tata-tea",
+      "name": "Tata Tea Premium",
+      "brand": "Tata",
+      "category": "tea",
+      "default": true,
+      "aliases": [
+        "chai patti",
+        "chai",
+        "chaipatti",
+        "tea",
+        "tea leaves",
+        "चाय पत्ती",
+        "tea pudi",
+        "chaha pudi",
+        "ಟೀ ಪುಡಿ"
+      ],
+      "variants": [
+        {
+          "sku": "tt-250",
+          "size": 250,
+          "unit": "g",
+          "price": 140,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "surf-excel",
+      "name": "Surf Excel Detergent",
+      "brand": "Surf Excel",
+      "category": "detergent",
+      "default": true,
+      "aliases": [
+        "surf",
+        "surf excel",
+        "washing powder",
+        "detergent",
+        "sarf"
+      ],
+      "variants": [
+        {
+          "sku": "se-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 140,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "lux-soap",
+      "name": "Lux Soap",
+      "brand": "Lux",
+      "category": "soap",
+      "default": true,
+      "aliases": [
+        "lux",
+        "sabun",
+        "soap",
+        "nahane ka sabun",
+        "साबुन",
+        "sopu",
+        "ಸೋಪು"
+      ],
+      "variants": [
+        {
+          "sku": "lx-1",
+          "size": 1,
+          "unit": "pc",
+          "price": 38,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "colgate",
+      "name": "Colgate Toothpaste",
+      "brand": "Colgate",
+      "category": "toothpaste",
+      "default": true,
+      "aliases": [
+        "colgate",
+        "toothpaste",
+        "manjan",
+        "paste"
+      ],
+      "variants": [
+        {
+          "sku": "cg-100",
+          "size": 100,
+          "unit": "g",
+          "price": 55,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "onion",
+      "name": "Onion",
+      "brand": "Loose",
+      "category": "vegetables",
+      "default": true,
+      "aliases": [
+        "pyaz",
+        "pyaaz",
+        "kanda",
+        "onion",
+        "vengayam",
+        "प्याज",
+        "eerulli",
+        "irulli",
+        "ಈರುಳ್ಳಿ"
+      ],
+      "variants": [
+        {
+          "sku": "on-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 40,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "potato",
+      "name": "Potato",
+      "brand": "Loose",
+      "category": "vegetables",
+      "aliases": [
+        "aloo",
+        "alu",
+        "batata",
+        "potato",
+        "urulai",
+        "आलू",
+        "aloogadde",
+        "alugadde",
+        "ಆಲೂಗಡ್ಡೆ"
+      ],
+      "variants": [
+        {
+          "sku": "po-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 30,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "brand": "Loose",
+      "category": "vegetables",
+      "aliases": [
+        "tamatar",
+        "tomato",
+        "thakkali",
+        "टमाटर",
+        "ಟೊಮೆಟೊ",
+        "tamaata"
+      ],
+      "variants": [
+        {
+          "sku": "tm-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 35,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    }
   ]
 }

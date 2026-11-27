@@ -10,16 +10,16 @@ const build = (pairs) => {
 
 /** Whole-number words. "do" is ambiguous ("bhej do"), handled by the parser. */
 export const NUMBER_WORDS = build([
-  ['one ek ekh ondru onnu', 1],
-  ['two do don rendu irandu', 2],
+  ['one ek ekh ondru onnu ondu', 1],
+  ['two do don rendu irandu eradu yeradu', 2],
   ['three teen tin moonu munu', 3],
-  ['four char chaar naalu nalu', 4],
-  ['five paanch panch paach anju aindhu', 5],
+  ['four char chaar naalu nalu naalku nalku', 4],
+  ['five paanch panch paach anju aindhu aidu', 5],
   ['six chhe che chah saha aaru', 6],
-  ['seven saat sat ezhu', 7],
-  ['eight aath ath ettu', 8],
-  ['nine nau nav ombodhu onbadhu', 9],
-  ['ten das dus daha pathu', 10],
+  ['seven saat sat ezhu elu yelu', 7],
+  ['eight aath ath ettu entu yentu', 8],
+  ['nine nau nav ombodhu onbadhu ombattu', 9],
+  ['ten das dus daha pathu hattu', 10],
   ['eleven gyarah gyara', 11],
   ['twelve barah bara', 12],
   ['fifteen pandrah pandra', 15],
@@ -42,20 +42,20 @@ export const FRACTION_WORDS = build([
 export const SAVA = new Set([canon('sava'), canon('savaa'), canon('sawa')]);
 
 export const UNIT_WORDS = build([
-  ['kg kgs kilo kilos kilogram kilograms killo', 'kg'],
-  ['g gm gms gram grams gramme', 'g'],
-  ['l ltr ltrs litre litres liter liters lit', 'l'],
+  ['kg kgs kilo kilos kilogram kilograms killo keji kiloo', 'kg'],
+  ['g gm gms gram grams gramme graan gran', 'g'],
+  ['l ltr ltrs litre litres liter liters lit leetar litar leter', 'l'],
   ['ml millilitre milliliter mls', 'ml'],
-  ['packet packets pack packs pkt pkts paket pudiya', 'pack'],
+  ['packet packets pack packs pkt pkts paket pudiya pottana pyaaket pyaket', 'pack'],
   ['bottle bottles botal', 'pack'],
   ['box boxes dabba dibba', 'pack'],
   ['bag bags bori', 'pack'],
   ['piece pieces pc pcs nag', 'pc'],
-  ['dozen dozens darjan darzan', 'dozen'],
+  ['dozen dozens darjan darzan dajan dazan', 'dozen'],
 ]);
 
 /** Separators between items in one sentence. */
-export const SEPARATORS = new Set(['aur', 'and', 'or', 'plus', 'phir', 'then', 'also', 'ani', 'aani', 'matrum', 'innum', ','].map(canon));
+export const SEPARATORS = new Set(['aur', 'and', 'or', 'plus', 'phir', 'then', 'also', 'ani', 'aani', 'matrum', 'innum', 'mattu', 'haagu', ','].map(canon));
 
 /** Polite and filler words that carry no product meaning. */
 export const FILLERS = new Set([
@@ -68,15 +68,16 @@ export const FILLERS = new Set([
   'wala wali wale vala vali vale ka ki ke ko se mein me',
   'the a an of some want need i give me get my us our please',
   'hai hain tha thi aaj abhi bhi also',
+  'anna akka kodi kodu beku bekagide swalpa dayavittu nange namge kalsi kalisi kottu',
   'ek', // "ek" alone before an item behaves like the article "a"; handled as 1 by the parser first
 ].join(' ').split(' ').map(canon));
 
 /** Words for yes / no answers to a clarifying question. */
-export const YES = new Set('haan haa ha han yes ya yeah yep ji sahi theek thik correct right ok okay bilkul hoy ho aamaa'.split(' ').map(canon));
-export const NO = new Set('nahi nahin na no nope galat wrong mat illa nako'.split(' ').map(canon));
+export const YES = new Set('haan haa ha han yes ya yeah yep ji sahi theek thik correct right ok okay bilkul hoy ho aamaa houdu haudu sari'.split(' ').map(canon));
+export const NO = new Set('nahi nahin na no nope galat wrong mat illa nako beda'.split(' ').map(canon));
 
 /** Edit verbs used by owners and customers to change a draft. */
-export const REMOVE_WORDS = new Set('hata hatao hatado hataa nikal nikalo nikaldo remove delete cancel mat nahi nahin hatana'.split(' ').map(canon));
+export const REMOVE_WORDS = new Set('hata hatao hatado hataa nikal nikalo nikaldo remove delete cancel mat nahi nahin hatana beda tegi tegedu'.split(' ').map(canon));
 export const SET_WORDS = new Set('kar karo kardo karde make change set'.split(' ').map(canon));
 
 export function isNumberToken(tok) {

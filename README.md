@@ -1,8 +1,8 @@
 # Bol Order
 
-**Voice orders for India's kirana stores.** A customer speaks their grocery order in Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
+**Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 
-Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**.
+Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**. The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
 
 ```
 Customer: "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do"
@@ -36,7 +36,9 @@ Without Docker (Node 20+): `npm install && npm start`. It uses the built-in sear
 | "Amul 2 packet" | Two Amul products: "Amul Taaza Milk ya Amul Butter?" |
 | "Tel, sarson ka tel" | One item, not two: the general "tel" is merged into mustard oil |
 | "Dedh kilo chini aur paav kilo pyaz" | Loose items priced by weight (1.5 kg, 250 g) |
-| "भैया दो किलो चावल और एक दर्जन अंडे" | Devanagari speech works the same way |
+| "Anna 2 kilo akki mattu ondu dozen motte kodi" | Kannada: akki → rice, motte → eggs, ondu dozen → 12 |
+| "ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ" | Kannada script works the same way |
+| "भैया दो किलो चावल और एक दर्जन अंडे" | So does Devanagari |
 | "Oil nahi chahiye" / "Ande 12 kar do" | The customer edits the draft |
 | "Bhaiya dukaan khuli hai?" | Not an order: forwarded to the owner's Messages |
 | Silence or noise | "Awaaz saaf nahi aayi, ek baar phir bolenge?" (after 2 tries, suggests typing) |
@@ -66,8 +68,8 @@ flowchart LR
   H --> I[UPI link + QR]
 ```
 
-1. **Voice capture**: Web Speech API in the browser (`en-IN`, `hi-IN`, `mr-IN`, `ta-IN`), with live transcript, hold-to-talk or tap-to-toggle, and a 5-second silence cut-off. With a Gemini key, browsers without speech recognition record audio and Gemini transcribes it.
-2. **Understanding** (`server/nlp`): transliterates Devanagari, normalises spelling ("aata" = "atta" = "आटा"), reads Hindi, English, Marathi and Tamil numbers and Indian fractions (*aadha, paav, dedh, dhai, sava*), units (*kilo, litre, packet, darjan*), and drops filler (*bhaiya, bhej do*). "do" is treated as 2 before an item but as a verb in "bhej do". With `GEMINI_API_KEY`, Gemini extracts items as strict JSON and the rules are the fallback.
+1. **Voice capture**: Web Speech API in the browser (`en-IN`, `kn-IN`, `hi-IN`, `ta-IN`, `mr-IN`), with live transcript, hold-to-talk or tap-to-toggle, and a 5-second silence cut-off. With a Gemini key, browsers without speech recognition record audio and Gemini transcribes it.
+2. **Understanding** (`server/nlp`): transliterates Kannada and Devanagari script, normalises spelling ("aata" = "atta" = "आटा", "akki" = "ಅಕ್ಕಿ"), reads Kannada, Hindi, English, Tamil and Marathi numbers and Indian fractions (*aadha, paav, dedh, dhai, sava*), units (*kilo, litre, packet, darjan*), and drops filler (*bhaiya, bhej do*). "do" is treated as 2 before an item but as a verb in "bhej do". With `GEMINI_API_KEY`, Gemini extracts items as strict JSON and the rules are the fallback.
 3. **Search** (`server/search`): each phrase goes to **OpenSearch**, which handles fuzzy matching, Hinglish synonyms (*tel → oil, kanda → onion*), search-as-you-type prefixes and phonetic keys. The hits are re-ranked with a Hinglish phonetic similarity score so the confidence is calibrated. If OpenSearch is down or still starting, the same scoring runs in-process.
 4. **Decisions** (`server/core/engine.js`): confident matches go in the cart; unsure ones trigger a yes/no question; brands within one category use the shop's default; different products ("Amul") trigger a choice; out-of-stock items get a same-category substitute; unknown items are never invented.
 5. **Pack planning** (`server/core/units.js`): converts the requested amount into the fewest packs with the least overage (8 L → 5 L + 3 × 1 L), prices loose goods by weight, and records every assumption as a flag the owner sees.
@@ -80,7 +82,7 @@ Prices, matches and totals are always computed in code. The AI never decides a p
 ```
 server/
   index.js            Express API and static files
-  nlp/                normalisation, lexicon (Hindi/English/Marathi/Tamil), parser
+  nlp/                normalisation, lexicon (Kannada/Hindi/English/Tamil/Marathi), parser
   search/             OpenSearch engine, local engine, runtime switch-over
   core/               conversation engine, pack planner, replies, UPI, JSON store
   ai/gemini.js        optional Gemini extraction and transcription
@@ -93,7 +95,7 @@ scripts/e2e.mjs       end-to-end check against a running server
 ## Tests
 
 ```bash
-npm test                                     # 34 unit and conversation tests
+npm test                                     # 38 unit and conversation tests
 docker compose up --build -d
 node scripts/e2e.mjs --expect-opensearch     # 16 end-to-end checks over HTTP
 ```

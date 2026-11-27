@@ -6,11 +6,11 @@ const DEV_DIGITS = { '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
 
 const DEV_VOWELS = {
   'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
-  'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऑ': 'o', 'ऍ': 'e',
+  'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऑ': 'o', 'ऍ': 'e', 'ऎ': 'e', 'ऒ': 'o',
 };
 const DEV_SIGNS = {
   'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
-  'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'e',
+  'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'e', 'ॆ': 'e', 'ॊ': 'o',
 };
 const DEV_CONSONANTS = {
   'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n',
@@ -19,15 +19,27 @@ const DEV_CONSONANTS = {
   'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
   'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
   'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
-  'ळ': 'l', 'क़': 'q', 'ख़': 'kh', 'ग़': 'g', 'ज़': 'z', 'ड़': 'd', 'ढ़': 'dh', 'फ़': 'f', 'य़': 'y',
+  'ळ': 'l', 'ऱ': 'r', 'क़': 'q', 'ख़': 'kh', 'ग़': 'g', 'ज़': 'z', 'ड़': 'd', 'ढ़': 'dh', 'फ़': 'f', 'य़': 'y',
 };
 const VIRAMA = '्';
 const NUKTA = '़';
 const ANUSVARA = new Set(['ं', 'ँ']);
 
-/** Rough Devanagari to Latin transliteration, tuned for grocery vocabulary. */
+// Kannada (U+0C80–U+0CFF) follows the same Unicode layout as Devanagari (U+0900–U+097F),
+// 0x380 apart, so Kannada text is shifted onto Devanagari and read by the same table:
+// ಅಕ್ಕಿ -> अक्कि -> "akki", ಎರಡು -> "eradu", ಮೊಟ್ಟೆ -> "motte".
+const KANNADA_TO_DEVANAGARI = 0x0c80 - 0x0900;
+function kannadaToDevanagari(text) {
+  return text.replace(/[\u0C80-\u0CFF]/g, (ch) => {
+    const cp = ch.codePointAt(0);
+    if (cp === 0x0cd5 || cp === 0x0cd6) return ''; // length marks
+    return String.fromCodePoint(cp - KANNADA_TO_DEVANAGARI);
+  });
+}
+
+/** Rough Devanagari / Kannada to Latin transliteration, tuned for grocery vocabulary. */
 export function transliterate(input) {
-  const chars = [...String(input).normalize('NFC')];
+  const chars = [...kannadaToDevanagari(String(input).normalize('NFC').replace(/[\u200C\u200D]/g, ''))];
   let out = '';
   for (let i = 0; i < chars.length; i++) {
     let ch = chars[i];

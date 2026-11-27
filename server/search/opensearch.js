@@ -5,10 +5,10 @@ import { cleanText, phoneticKey, tokenize } from '../nlp/normalize.js';
 import { productSimilarity, searchablePhrases } from './local.js';
 
 const SYNONYMS = [
-  'tel, oil', 'namak, salt, uppu', 'chini, cheeni, shakkar, sugar', 'doodh, dudh, milk, paal',
-  'ande, anda, egg, eggs, muttai', 'aata, atta, flour, wheat flour', 'chawal, rice, arisi, bhaat',
-  'dal, daal, lentil, paruppu', 'pyaz, pyaaz, kanda, onion', 'aloo, alu, batata, potato',
-  'tamatar, tomato, thakkali', 'chai, tea', 'sabun, soap', 'biscuit, biskut', 'makhan, butter',
+  'tel, oil, enne', 'namak, salt, uppu', 'chini, cheeni, shakkar, sugar, sakkare', 'doodh, dudh, milk, paal, haalu',
+  'ande, anda, egg, eggs, muttai, motte', 'aata, atta, flour, wheat flour, hittu', 'chawal, rice, arisi, bhaat, akki',
+  'dal, daal, lentil, paruppu, bele', 'pyaz, pyaaz, kanda, onion, eerulli', 'aloo, alu, batata, potato, aloogadde',
+  'tamatar, tomato, thakkali', 'chai, tea', 'sabun, soap, sopu', 'biscuit, biskut', 'makhan, butter, benne',
 ];
 
 export class OpenSearchEngine {

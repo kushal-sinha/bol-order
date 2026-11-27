@@ -55,6 +55,19 @@ test('intent detection for answers and edits', () => {
   assert.equal(detectIntent('ande 12 kar do'), 'items');
 });
 
+test('Kannada in Latin script', () => {
+  assert.deepEqual(items('Anna 2 kilo akki mattu ondu dozen motte kodi'), [['akki', 2, 'kg'], ['motte', 1, 'dozen']]);
+  assert.deepEqual(items('aidu kilo eerulli beku'), [['eerulli', 5, 'kg']]);
+});
+
+test('Kannada script is transliterated, units included', () => {
+  assert.equal(transliterate('ಅಕ್ಕಿ'), 'akki');
+  assert.equal(transliterate('ಮೊಟ್ಟೆ'), 'motte');
+  assert.deepEqual(items('ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ'), [['akki', 2, 'kg'], ['haalu', 1, 'l']]);
+  assert.equal(detectIntent('houdu'), 'yes');
+  assert.equal(detectIntent('beda'), 'no');
+});
+
 test('normalisation collapses spelling variants', () => {
   assert.equal(transliterate('नमक'), 'namak');
   assert.equal(canon('aata'), canon('atta'));

@@ -54,7 +54,7 @@
     <p class="kicker">India Runs on Voice · Round 2 · Livelihoods and small business</p>
     <h1 style="font-size:54pt">Bol Order</h1>
     <p style="font-size:22pt;color:#fff;max-width:10in;margin:0 0 18pt">Customers speak their grocery order to their local kirana. Bol Order turns it into a matched bill and a UPI payment link, and the owner approves it by voice.</p>
-    <div><span class="pill">Hindi · Hinglish · Marathi · Tamil</span><span class="pill">OpenSearch product matching</span><span class="pill">Owner approves every bill</span><span class="pill">No typing for anyone</span></div>
+    <div><span class="pill">Kannada · Hindi · Hinglish · Tamil · Marathi</span><span class="pill">OpenSearch product matching</span><span class="pill">Owner approves every bill</span><span class="pill">No typing for anyone</span></div>
     <p style="margin-top:18pt;font-size:12.5pt">Kushal Sinha (solo) · Code: {{REPO}} · Demo: {{VIDEO}}</p>
   </div>
 </section>
@@ -84,7 +84,7 @@
   <p class="kicker">1 · The solution</p>
   <h2>Speak the order. Get a correct bill. Pay by UPI.</h2>
   <div class="flow">
-    <div class="step"><b>1 · Customer speaks</b>Voice note in Hindi, Hinglish, Marathi or Tamil. No app to learn.</div><div class="arrow">›</div>
+    <div class="step"><b>1 · Customer speaks</b>Voice note in Kannada, Hindi, Hinglish, Tamil or Marathi. No app to learn.</div><div class="arrow">›</div>
     <div class="step"><b>2 · Matched to the shop</b>Every item is matched to the shop's own catalogue and turned into real packs.</div><div class="arrow">›</div>
     <div class="step"><b>3 · Owner approves by voice</b>One tap to confirm, or "ande 12 kar do", "Saffola de do".</div><div class="arrow">›</div>
     <div class="step"><b>4 · UPI bill</b>Itemised bill with a UPI link and QR code. Any UPI app.</div>
@@ -124,7 +124,7 @@ Total                                      ₹1,767</div>
     <tr><td><b>Noise or silence</b></td><td>"Awaaz saaf nahi aayi, ek baar phir bolenge?" After two tries it suggests typing; 5 s of silence sends nothing.</td></tr>
     <tr><td><b>Owner: "ande 12 kar do", "Saffola de do"</b></td><td>Quantity edit and brand swap by voice, each shown as a flag, then Confirm sends the UPI bill.</td></tr>
   </table>
-  <div class="foot"><span>Runs with <b>docker compose up</b>, no API keys needed · 34 unit tests + 16 end-to-end checks</span><span>4</span></div>
+  <div class="foot"><span>Runs with <b>docker compose up</b>, no API keys needed · 38 unit tests + 16 end-to-end checks</span><span>4</span></div>
 </section>
 
 <section class="slide">
@@ -136,8 +136,8 @@ Total                                      ₹1,767</div>
     <div class="card green"><div class="num">Crores</div><p><b>Households</b> that order from them. A typical shop serves a few hundred regular families.</p></div>
   </div>
   <div class="grid g2">
-    <div class="card"><h3>Primary user: the shop owner</h3><p>Busy counter, hands full, comfortable with WhatsApp and UPI, not with forms. Speaks Hindi or Hinglish with a regional accent. Wants fewer mistakes, faster replies and money collected.</p></div>
-    <div class="card"><h3>Secondary user: the regular customer</h3><p>Families, often older people and homemakers. Want their usual shop, not a new app, but expect a quick, correct bill and an easy way to pay. Speak Hindi, Hinglish, Marathi, Tamil or Indian English.</p></div>
+    <div class="card"><h3>Primary user: the shop owner</h3><p>Busy counter, hands full, comfortable with WhatsApp and UPI, not with forms. In Bengaluru, speaks Kannada, Hindi, Hinglish or English, often mixed, with a regional accent. Wants fewer mistakes, faster replies and money collected.</p></div>
+    <div class="card"><h3>Secondary user: the regular customer</h3><p>Families, often older people and homemakers. Want their usual shop, not a new app, but expect a quick, correct bill and an easy way to pay. Speak Kannada, Hindi, Hinglish, Tamil or Indian English, often in one sentence.</p></div>
   </div>
   <div class="foot"><span>Market sizes marked "estimate" are our own estimates, to be validated in the pilot</span><span>5</span></div>
 </section>
@@ -146,8 +146,8 @@ Total                                      ₹1,767</div>
   <p class="kicker">How it works</p>
   <h2>Voice in, catalogue-grounded bill out. The AI never decides a price.</h2>
   <div class="flow">
-    <div class="step"><b>Voice capture</b>Browser speech (en-IN, hi-IN, mr-IN, ta-IN), live transcript, 5 s silence cut-off. Gemini audio fallback.</div><div class="arrow">›</div>
-    <div class="step"><b>Understand</b>Hinglish parser: Devanagari, numbers in 4 languages, aadha / paav / dedh / sava, units, filler. Optional Gemini JSON.</div><div class="arrow">›</div>
+    <div class="step"><b>Voice capture</b>Browser speech (en-IN, kn-IN, hi-IN, ta-IN, mr-IN), live transcript, 5 s silence cut-off. Gemini audio fallback.</div><div class="arrow">›</div>
+    <div class="step"><b>Understand</b>Hinglish parser: Devanagari, Kannada and Devanagari script, numbers in 5 languages, aadha / paav / dedh / sava, units, filler. Optional Gemini JSON.</div><div class="arrow">›</div>
     <div class="step"><b>Search</b>OpenSearch: fuzzy, Hinglish synonyms (tel→oil, kanda→onion), prefixes, phonetic keys.</div><div class="arrow">›</div>
     <div class="step"><b>Decide</b>Re-ranked confidence: ≥82% add, 60–82% ask, &lt;60% not found. Brand defaults, substitutes.</div><div class="arrow">›</div>
     <div class="step"><b>Plan and bill</b>Fewest packs with least overage, loose items by weight, flags, UPI link and QR.</div>
@@ -178,7 +178,7 @@ Total                                      ₹1,767</div>
   <p class="kicker">4 · Launch plan</p>
   <h2>Start with 20 shops in one neighbourhood, then grow through distributors</h2>
   <div class="grid g3" style="margin-bottom:14pt">
-    <div class="card green"><h3>Weeks 1–4 · Pilot</h3><ul><li>20 kirana stores in one area (Lucknow), signed up in person.</li><li>Owner speaks the catalogue in about 10 minutes; we seed the rest.</li><li>Shops share a link and QR at the counter and in their WhatsApp groups.</li><li>Free during the pilot.</li></ul></div>
+    <div class="card green"><h3>Weeks 1–4 · Pilot</h3><ul><li>20 kirana stores in one Bengaluru neighbourhood (for example Jayanagar or BTM Layout), signed up in person.</li><li>Owner speaks the catalogue in about 10 minutes; we seed the rest.</li><li>Shops share a link and QR at the counter and in their WhatsApp groups.</li><li>Free during the pilot.</li></ul></div>
     <div class="card green"><h3>Months 2–4 · Distributor channel</h3><ul><li>Partner with FMCG distributors whose salesmen visit hundreds of shops a week.</li><li>The distributor gets cleaner reorders; the shop gets Bol Order.</li><li>Kirana associations and local trader groups for referrals.</li></ul></div>
     <div class="card green"><h3>Months 5–12 · Scale</h3><ul><li>Real WhatsApp Business numbers per shop, payment-gateway webhooks.</li><li>₹199 a month per shop after the pilot; free tier for very small shops.</li><li>Voice reorders to distributors and ONDC listing from the same catalogue.</li></ul></div>
   </div>

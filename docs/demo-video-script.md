@@ -30,6 +30,8 @@ Total spoken narration is about 230 words, which fits comfortably.
 
 What you should see along the way: first cart **₹1,767** → after Yippee **₹1,782** → after mustard oil **₹1,957** → after "ande 12 kar do" and Confirm, the bill is **₹1,999**.
 
+**Optional Bengaluru touch (adds ~15 s):** after the Maggi scene, switch the language to **ಕನ್ನಡ** and say **"ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ"** (two kilo rice and one litre milk), or in Hinglish mode **"Anna 2 kilo akki mattu ondu dozen motte kodi"**, and say "It works in Kannada too." This changes the totals in the table above. If you're short on time, drop the Catalogue scene instead.
+
 ## If something goes wrong while recording
 - **Speech comes out slightly wrong** ("son oil", "atta", "anday", "Maggie"): keep going. The app either still matches it or asks "Kya aapka matlab…?". Say **"haan"** or tap **Haan**, and say "It asks instead of guessing." That makes the demo stronger.
 - **Mic does nothing**: check the address bar's microphone icon is allowed, or click a sample chip under the chat (they send the same text as if spoken), and say "I'll use a sample here".

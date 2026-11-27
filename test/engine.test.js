@@ -40,6 +40,15 @@ test('reference order gives the exact draft bill of ₹1,767', async () => {
   assert.deepEqual(order.lines.map((l) => l.productId), ['fortune-sunflower', 'aashirvaad-atta', 'eggs']);
 });
 
+test('Bengaluru shop: Kannada order is matched and priced', async () => {
+  const { engine, say } = await fresh();
+  assert.equal(engine.state.shop.city, 'Bengaluru');
+  await say('ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ');
+  const order = engine.openOrder();
+  assert.deepEqual(order.lines.map((l) => l.productId), ['india-gate-rice', 'amul-taaza']);
+  assert.equal(order.total, 240 + 56);
+});
+
 test('out of stock offers a substitute and accepts "haan"', async () => {
   const { engine, say, thread } = await fresh();
   await say('ek Maggi');

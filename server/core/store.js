@@ -11,7 +11,7 @@ export function freshState() {
   return {
     version: 1,
     shop: seed.shop,
-    customer: { name: 'Mrs. Gupta', phone: '+91 98xxxx2210', area: 'Gomti Nagar' },
+    customer: { name: 'Mrs. Rao', phone: '+91 98xxxx2210', area: 'Jayanagar' },
     products: seed.products,
     orders: [],
     thread: [],
