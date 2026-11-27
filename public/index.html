@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bol Order · Voice orders for your kirana</title>
+  <meta name="description" content="Customers speak their grocery order in Hindi, Hinglish or their own language. Bol Order matches it to the shop's catalogue, the owner approves by voice, and the customer gets a UPI bill." />
+  <meta name="theme-color" content="#0B5D4B" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#customer">Skip to the customer chat</a>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#0B5D4B"/><path d="M26 19c0-4 2.7-7 6-7s6 3 6 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><path d="M18 21h28l2.6 22.4a3.4 3.4 0 0 1-3.4 3.8H28.4L20 53l1.2-5.8h-2.6a3.4 3.4 0 0 1-3.4-3.8z" fill="#fff"/><rect x="24" y="29" width="3.2" height="8" rx="1.6" fill="#0B5D4B"/><rect x="30.4" y="25.5" width="3.2" height="15" rx="1.6" fill="#F39A1E"/><rect x="36.8" y="29" width="3.2" height="8" rx="1.6" fill="#0B5D4B"/></svg>
+      <div>
+        <div class="brand-name">Bol Order</div>
+        <div class="brand-shop" id="shopName">Kirana voice orders</div>
+      </div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="top-actions">
+      <button class="btn ghost small" id="resetBtn" type="button" title="Clear orders and restore the sample catalogue">Reset demo</button>
+    </div>
+  </header>
+
+  <nav class="steps" aria-label="How Bol Order works" id="steps">
+    <ol>
+      <li data-step="1"><span>1</span>Customer speaks</li>
+      <li data-step="2"><span>2</span>Matched to catalogue</li>
+      <li data-step="3"><span>3</span>Owner approves by voice</li>
+      <li data-step="4"><span>4</span>UPI bill and payment</li>
+    </ol>
+  </nav>
+
+  <div class="switcher" role="tablist" aria-label="Choose a view">
+    <button role="tab" id="tabCustomer" aria-selected="true" aria-controls="customer">Customer</button>
+    <button role="tab" id="tabOwner" aria-selected="false" aria-controls="owner">Shop owner <span class="dot-badge" id="ownerBadge" hidden></span></button>
+  </div>
+
+  <main class="layout">
+    <section class="panel customer" id="customer" aria-label="Customer WhatsApp-style chat">
+      <div class="chat-head">
+        <div class="avatar">SK</div>
+        <div class="chat-title">
+          <strong id="chatShop">Sharma Kirana Store</strong>
+          <span>Customer view · WhatsApp-style chat</span>
+        </div>
+        <label class="tts" title="Read the shop's replies aloud">
+          <input type="checkbox" id="ttsToggle" checked />
+          <span>Speak replies</span>
+        </label>
+      </div>
+      <div class="chat" id="chat" aria-live="polite" aria-label="Conversation"></div>
+      <div class="suggest" id="suggest" aria-label="Sample voice orders"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="composer-main">
+          <select id="lang" aria-label="Speech language">
+            <option value="en-IN">Hinglish</option>
+            <option value="hi-IN">हिंदी</option>
+            <option value="mr-IN">मराठी</option>
+            <option value="ta-IN">தமிழ்</option>
+          </select>
+          <input id="msg" type="text" placeholder="Bolo ya likho… (Wispr Flow works here too)" aria-label="Type your order" />
+          <button class="icon-btn send" type="submit" aria-label="Send message"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg></button>
+        </div>
+        <button class="mic" id="mic" type="button" aria-label="Hold to talk" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </form>
+      <div class="listening" id="listening" hidden>
+        <div class="pulse"><span></span><span></span><span></span></div>
+        <div class="listening-text">
+          <strong id="listeningLabel">Sun raha hoon…</strong>
+          <p id="interim">Boliye: "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande"</p>
+        </div>
+        <button class="btn small" id="stopListening" type="button">Done</button>
+      </div>
+    </section>
+
+    <section class="panel owner" id="owner" aria-label="Shop owner console">
+      <div class="owner-head">
+        <div>
+          <h1>Shop owner</h1>
+          <p id="ownerSub">Approve orders by voice. Every guess is flagged.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Owner sections">
+          <button role="tab" class="tab" data-tab="orders" aria-selected="true">Orders <span class="count" id="countOrders"></span></button>
+          <button role="tab" class="tab" data-tab="catalogue" aria-selected="false">Catalogue</button>
+          <button role="tab" class="tab" data-tab="inbox" aria-selected="false">Messages <span class="count" id="countInbox"></span></button>
+        </div>
+      </div>
+      <div class="owner-body" id="ownerBody"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

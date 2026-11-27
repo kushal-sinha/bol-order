@@ -1,0 +1,41 @@
+# Start everything with:  docker compose up --build
+# Then open http://localhost:3000
+# No API keys are needed. The app works while OpenSearch is still starting
+# (it uses its built-in search until OpenSearch is ready).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /app/data
+      OPENSEARCH_URL: http://opensearch:9200
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SHOP_UPI_ID: ${SHOP_UPI_ID:-}
+      SHOP_NAME: ${SHOP_NAME:-}
+    depends_on:
+      opensearch:
+        condition: service_started
+        required: false
+    restart: unless-stopped
+
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      bootstrap.memory_lock: "false"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    restart: unless-stopped
+
+volumes:
+  opensearch-data:

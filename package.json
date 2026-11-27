@@ -1,0 +1,21 @@
+{
+  "name": "bol-order",
+  "version": "1.0.0",
+  "description": "Voice-first ordering for India's kirana stores: speak an order, get a matched bill and a UPI link.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  }
+}

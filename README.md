@@ -1,0 +1,130 @@
+# Bol Order
+
+**Voice orders for India's kirana stores.** A customer speaks their grocery order in Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
+
+Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**.
+
+```
+Customer: "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do"
+Bol Order: Fortune Sunflower Oil 5 L ×1 + 1 L ×3 ₹1,205   (8 kilo ko 8 litre maana)
+           Aashirvaad Atta 5 kg ×2                 ₹520     ("2 packet" = 5 kg maana)
+           Ande ×6                                 ₹42
+           Total ₹1,767. Dukaan ke confirm karne ka intezaar karein.
+Owner:     "ande 12 kar do"  ->  Confirm  ->  customer gets "Pay ₹1,809 via UPI"
+```
+
+## Run it
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000**. No API keys and no `.env` file are needed.
+
+- The app starts in a few seconds. OpenSearch takes about 30–60 seconds to boot; until then the app uses its built-in search (same scoring), and the status chip at the top switches to **Search: OpenSearch** when it is ready.
+- Voice input uses the browser's speech recognition: use **Chrome or Edge** (Safari also works). Allow the microphone when asked. You can also type, dictate with **Wispr Flow**, or tap a sample under the chat.
+
+Without Docker (Node 20+): `npm install && npm start`. It uses the built-in search unless `OPENSEARCH_URL` points to a running OpenSearch.
+
+## Try this
+
+| Say (customer) | What happens |
+|---|---|
+| "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do" | Draft bill ₹1,767 with the unit and pack assumptions shown |
+| "Aur ek Maggi bhi" | Maggi is out of stock, so it offers Yippee; tap **Haan** |
+| "Son oil 1 litre" | Unsure match: "Kya aapka matlab Fortune Sunflower Oil tha?" |
+| "Amul 2 packet" | Two Amul products: "Amul Taaza Milk ya Amul Butter?" |
+| "Tel, sarson ka tel" | One item, not two: the general "tel" is merged into mustard oil |
+| "Dedh kilo chini aur paav kilo pyaz" | Loose items priced by weight (1.5 kg, 250 g) |
+| "भैया दो किलो चावल और एक दर्जन अंडे" | Devanagari speech works the same way |
+| "Oil nahi chahiye" / "Ande 12 kar do" | The customer edits the draft |
+| "Bhaiya dukaan khuli hai?" | Not an order: forwarded to the owner's Messages |
+| Silence or noise | "Awaaz saaf nahi aayi, ek baar phir bolenge?" (after 2 tries, suggests typing) |
+
+| Say (owner, on an order) | What happens |
+|---|---|
+| "Ande 12 kar do" | Quantity changed, shown as *Edited by voice: 6 pcs → 12 pcs* |
+| "Saffola de do" | Swaps the oil brand, keeping the amount |
+| "Atta hata do" | Removes the line |
+| "2 kilo chini bhi" | Adds a line |
+
+In **Catalogue**, say "Tata namak 1 kilo 30, Paneer 200 gram 90, Maggi 14": existing products are updated, new ones are added, and anything missing (pack size, price) is asked, never guessed. The **Search test** box shows how a spoken word maps to products, with confidence.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Customer speaks] -->|Web Speech API<br/>or Gemini audio| B[Transcript]
+  B --> C[Hinglish parser<br/>numbers, fractions, units<br/>or Gemini JSON]
+  C --> D[OpenSearch<br/>fuzzy + synonyms + phonetic]
+  D --> E[Re-rank and confidence]
+  E -->|>= 82%| F[Pack planner]
+  E -->|60–82%| Q[Ask: kya aapka matlab...?]
+  E -->|< 60%| N[Not found: flag, never invent]
+  F --> G[Draft cart + flags]
+  G --> H[Owner: confirm or edit by voice]
+  H --> I[UPI link + QR]
+```
+
+1. **Voice capture**: Web Speech API in the browser (`en-IN`, `hi-IN`, `mr-IN`, `ta-IN`), with live transcript, hold-to-talk or tap-to-toggle, and a 5-second silence cut-off. With a Gemini key, browsers without speech recognition record audio and Gemini transcribes it.
+2. **Understanding** (`server/nlp`): transliterates Devanagari, normalises spelling ("aata" = "atta" = "आटा"), reads Hindi, English, Marathi and Tamil numbers and Indian fractions (*aadha, paav, dedh, dhai, sava*), units (*kilo, litre, packet, darjan*), and drops filler (*bhaiya, bhej do*). "do" is treated as 2 before an item but as a verb in "bhej do". With `GEMINI_API_KEY`, Gemini extracts items as strict JSON and the rules are the fallback.
+3. **Search** (`server/search`): each phrase goes to **OpenSearch**, which handles fuzzy matching, Hinglish synonyms (*tel → oil, kanda → onion*), search-as-you-type prefixes and phonetic keys. The hits are re-ranked with a Hinglish phonetic similarity score so the confidence is calibrated. If OpenSearch is down or still starting, the same scoring runs in-process.
+4. **Decisions** (`server/core/engine.js`): confident matches go in the cart; unsure ones trigger a yes/no question; brands within one category use the shop's default; different products ("Amul") trigger a choice; out-of-stock items get a same-category substitute; unknown items are never invented.
+5. **Pack planning** (`server/core/units.js`): converts the requested amount into the fewest packs with the least overage (8 L → 5 L + 3 × 1 L), prices loose goods by weight, and records every assumption as a flag the owner sees.
+6. **Owner approval and payment** (set the shop's real UPI ID first; until then bills use a demo ID that no UPI app accepts): the owner edits by voice, confirms, and the customer gets a bill with a standard `upi://pay` link and QR code. Payment is marked by the owner (a payment-gateway webhook replaces this in production).
+
+Prices, matches and totals are always computed in code. The AI never decides a price.
+
+## Project structure
+
+```
+server/
+  index.js            Express API and static files
+  nlp/                normalisation, lexicon (Hindi/English/Marathi/Tamil), parser
+  search/             OpenSearch engine, local engine, runtime switch-over
+  core/               conversation engine, pack planner, replies, UPI, JSON store
+  ai/gemini.js        optional Gemini extraction and transcription
+  data/seed-catalogue.json   sample kirana catalogue (23 products)
+public/               UI (no build step): index.html, styles.css, app.js, voice.js
+test/                 unit and conversation tests (node --test)
+scripts/e2e.mjs       end-to-end check against a running server
+```
+
+## Tests
+
+```bash
+npm test                                     # 34 unit and conversation tests
+docker compose up --build -d
+node scripts/e2e.mjs --expect-opensearch     # 16 end-to-end checks over HTTP
+```
+
+## Configuration
+
+All optional. See `.env.example`.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | empty | Enables Gemini item extraction and audio transcription. Without it the UI shows "Hinglish rules". |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name |
+| `OPENSEARCH_URL` | set by compose | OpenSearch endpoint. Empty means built-in search only. |
+| `DATA_DIR` | `/app/data` in Docker | Where orders and catalogue are saved as JSON. Empty keeps them in memory. |
+| `SHOP_UPI_ID` | `demo.kirana@example` | UPI ID customer payments go to. The demo ID is rejected by every UPI app on purpose, so test payments can't reach anyone. Can also be set in the app: Catalogue → Shop details. |
+| `SHOP_NAME` | Sharma Kirana Store | Shop name shown on bills and in the payer's UPI app |
+| `PORT` | `3000` | HTTP port |
+
+## Dependencies and what happens if they fail
+
+| Dependency | Used for | If it gets costly or stops working |
+|---|---|---|
+| Browser speech recognition (Chrome/Edge/Safari) | Live voice input, free | Gemini audio transcription (with a key), typing, or Wispr Flow dictation |
+| OpenSearch (open source, self-hosted) | Product search at scale | Automatic in-process fallback with the same scoring; status chip shows it |
+| Gemini API (optional) | Messier speech, audio transcription | Built-in Hinglish parser; app never needs it to run |
+| UPI deep links | Payment, no gateway fee | Standard NPCI format, works with any UPI app |
+
+## Limits of this prototype
+
+- One shop and one demo customer; WhatsApp is simulated inside the app (the production design uses the WhatsApp Business Cloud API).
+- Payments are confirmed by the owner, not by a gateway webhook.
+- Speech accuracy depends on the browser's recognizer; Hindi-English mixing works best with the "Hinglish" (`en-IN`) setting.
+
+MIT licence.

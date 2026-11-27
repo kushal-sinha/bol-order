@@ -1,0 +1,52 @@
+// Tiny JSON-file store. Good enough for one shop in a prototype; the shape maps
+// directly onto Firestore/Postgres collections later.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SEED = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'seed-catalogue.json');
+
+export function freshState() {
+  const seed = JSON.parse(fs.readFileSync(SEED, 'utf8'));
+  return {
+    version: 1,
+    shop: seed.shop,
+    customer: { name: 'Mrs. Gupta', phone: '+91 98xxxx2210', area: 'Gomti Nagar' },
+    products: seed.products,
+    orders: [],
+    thread: [],
+    inbox: [],
+    seq: 100,
+  };
+}
+
+export class Store {
+  constructor(dir) {
+    this.file = dir ? path.join(dir, 'state.json') : null;
+    this.state = this.load();
+  }
+
+  load() {
+    if (this.file && fs.existsSync(this.file)) {
+      try { return JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch { /* corrupt file: start fresh */ }
+    }
+    return freshState();
+  }
+
+  save() {
+    if (!this.file) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      fs.mkdirSync(path.dirname(this.file), { recursive: true });
+      const tmp = `${this.file}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(this.state));
+      fs.renameSync(tmp, this.file);
+    }, 150);
+  }
+
+  reset() {
+    this.state = freshState();
+    this.save();
+    return this.state;
+  }
+}
