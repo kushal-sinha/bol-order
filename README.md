@@ -2,6 +2,8 @@
 
 **Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 
+**Demo video (2:44):** https://youtu.be/Xv8YFmN-d6Q
+
 Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**. The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
 
 ```

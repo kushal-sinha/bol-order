@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO="${1:-github.com/kushal-sinha/bol-order}"
-VIDEO="${2:-link in the submission form}"
+VIDEO="${2:-youtu.be/Xv8YFmN-d6Q}"
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 TMP="$(mktemp -d)"
 sed "s#{{REPO}}#${REPO}#; s#{{VIDEO}}#${VIDEO}#" docs/pitch-deck.html > "$TMP/deck.html"
