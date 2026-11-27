@@ -178,6 +178,16 @@ test('ambiguous brand across categories asks the customer', async () => {
   assert.equal(engine.openOrder().lines[0].productId, 'amul-butter');
 });
 
+test('a stray unknown word gets a question, not a failure', async () => {
+  const { engine, say, thread } = await fresh();
+  await say('jhakkas ande');
+  const [line] = engine.openOrder().lines;
+  assert.equal(line.productId, 'eggs');
+  assert.equal(line.status, 'confirm');
+  assert.deepEqual(line.flags.map((f) => f.code).filter((c) => /match/.test(c)), ['partial_match']);
+  assert.match(thread().at(-1).text, /Kya aapka matlab Eggs tha/);
+});
+
 test('not in catalogue is never invented; small talk is forwarded', async () => {
   const { engine, say, thread } = await fresh();
   await say('2 kilo paneer');

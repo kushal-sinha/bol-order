@@ -97,7 +97,7 @@ scripts/e2e.mjs       end-to-end check against a running server
 ## Tests
 
 ```bash
-npm test                                     # 40 unit and conversation tests
+npm test                                     # 42 unit and conversation tests
 docker compose up --build -d
 node scripts/e2e.mjs --expect-opensearch     # 17 end-to-end checks over HTTP
 ```

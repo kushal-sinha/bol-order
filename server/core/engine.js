@@ -90,7 +90,7 @@ export class BolEngine {
     const { engine, hits } = await this.search.search(seg.item, { limit: 6 });
     const best = hits[0];
     const debug = { engine, query: seg.item, top: hits.slice(0, 3).map((h) => ({ id: h.product.id, score: Math.round(h.score * 100) / 100 })) };
-    if (!best || best.score < THRESHOLDS.confirm) return { status: 'not_found', seg, debug };
+    if (!best || best.score < THRESHOLDS.confirm) return this.resolvePartial(seg, debug);
 
     let chosen = best;
     const flags = [];
@@ -110,6 +110,26 @@ export class BolEngine {
       return { status: 'out_of_stock', seg, product: p, alt: this.alternative(p), debug };
     }
     return { status: chosen.score >= THRESHOLDS.accept ? 'ok' : 'confirm', seg, product: p, score: chosen.score, flags, debug };
+  }
+
+  /**
+   * Safety net when a phrase is not found: speech-to-text often adds a stray word
+   * ("chhah ande", where "chhah" is an unrecognised spelling of six). Drop one word
+   * from either end; if the rest matches confidently, ask the customer instead of failing.
+   */
+  async resolvePartial(seg, debug) {
+    const words = cleanText(seg.item).split(' ').filter(Boolean);
+    if (words.length < 2) return { status: 'not_found', seg, debug };
+    let best = null;
+    for (const sub of [words.slice(1).join(' '), words.slice(0, -1).join(' ')]) {
+      const { hits } = await this.search.search(sub, { limit: 1 });
+      if (hits[0] && hits[0].score >= THRESHOLDS.accept && (!best || hits[0].score > best.hit.score)) best = { hit: hits[0], sub };
+    }
+    if (!best) return { status: 'not_found', seg, debug };
+    const p = best.hit.product;
+    if (!p.variants.some((v) => v.inStock !== false)) return { status: 'out_of_stock', seg, product: p, alt: this.alternative(p), debug };
+    const flags = [flag('partial_match', `"${seg.item}" mein "${best.sub}" samjha`, `Partly understood: "${seg.item}" → ${p.name} (check the quantity)`)];
+    return { status: 'confirm', seg: { ...seg, item: best.sub }, product: p, score: THRESHOLDS.confirm, flags, debug: { ...debug, partial: best.sub } };
   }
 
   alternative(product) {
@@ -296,7 +316,7 @@ export class BolEngine {
         const line = this.writeLine(order, this.makeLine(r.product, r.seg, { flags: r.flags, status: r.status }), mode === 'add' || touched.has(r.product.id));
         touched.add(r.product.id);
         if (r.status === 'confirm') {
-          line.flags.unshift(flag('unsure_match', `"${r.seg.item}" se ${r.product.name} samjha`, `Unsure match (${Math.round(r.score * 100)}%): "${r.seg.item}" → ${r.product.name}`));
+          if (!line.flags.some((f) => f.code === 'partial_match')) line.flags.unshift(flag('unsure_match', `"${r.seg.item}" se ${r.product.name} samjha`, `Unsure match (${Math.round(r.score * 100)}%): "${r.seg.item}" → ${r.product.name}`));
           order.pending.push({ type: 'confirm', lineId: line.id, name: r.product.name });
         }
         got.push(r.product.name);

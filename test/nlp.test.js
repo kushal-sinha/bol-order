@@ -28,6 +28,12 @@ test('"do" is a verb at the end but a number before an item', () => {
   assert.deepEqual(items('do packet doodh bhej do'), [['doodh', 2, 'pack']]);
 });
 
+test('speech-to-text spellings of Hindi numbers', () => {
+  assert.deepEqual(items('bhaiya 8 kilo Sun oil do packet Aata aur chhah Ande bhej do'), [['sun oil', 8, 'kg'], ['aata', 2, 'pack'], ['ande', 6, null]]);
+  assert.deepEqual(items('chheh ande'), [['ande', 6, null]]);
+  assert.deepEqual(items('baarah ande'), [['ande', 12, null]]);
+});
+
 test('Marathi and Tamil numbers', () => {
   assert.deepEqual(items('don kilo kanda'), [['kanda', 2, 'kg']]);
   assert.deepEqual(items('rendu kilo arisi'), [['arisi', 2, 'kg']]);
