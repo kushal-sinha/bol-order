@@ -17,8 +17,10 @@
 
 ## The script
 
-### 1 · Problem (0:00–0:15)
-*Screen: the app, empty chat.*
+### 1 · Intro and problem (0:00–0:18)
+*Screen: the app, empty chat. After clicking Record, stay silent for 2 seconds (trim it later).*
+
+> "Hi, I'm Kushal, and this is Bol Order: voice ordering for your neighbourhood kirana store."
 
 > "Kirana stores in Bengaluru and across India already get orders as WhatsApp voice notes. The owner handles every one by hand: listen, write, find prices, add up, reply. Bol Order makes that voice note do the work."
 
