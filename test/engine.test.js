@@ -107,6 +107,28 @@ test('a lentil "dal" is not mistaken for the verb "daal do"', async () => {
   assert.equal(engine.openOrder().lines[0].amount, 2000);
 });
 
+test('owner edits are sent to the customer straight away', async () => {
+  const { engine, say, thread } = await fresh();
+  await say('6 ande aur 1 litre sun oil');
+  const id = engine.openOrder().id;
+  await engine.ownerEdit(id, 'ande 12 kar do');
+  const msg = thread().at(-1);
+  assert.equal(msg.kind, 'cart');
+  assert.match(msg.text, /Dukaan ne aapka order update kiya/);
+  assert.deepEqual(msg.changes, ['Badla: Eggs 6 pcs → 12 pcs']);
+  assert.equal(msg.cart.total, engine.openOrder().total);
+  await engine.ownerEdit(id, 'Saffola de do');
+  assert.deepEqual(thread().at(-1).changes, ['Hataya: Fortune Sunflower Oil', 'Joda: Saffola Gold Oil 1 L ×1']);
+});
+
+test('an owner command that changes nothing sends the customer nothing', async () => {
+  const { engine, say, thread } = await fresh();
+  await say('6 ande');
+  const before = thread().length;
+  await engine.ownerEdit(engine.openOrder().id, 'paneer 2 kilo');
+  assert.equal(thread().length, before);
+});
+
 test('owner "extra" adds, owner "kar do" sets', async () => {
   const { engine, say } = await fresh();
   await say('6 ande');

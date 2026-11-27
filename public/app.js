@@ -189,6 +189,7 @@ function renderMessage(m, isLastShop) {
   if (m.kind === 'cart') {
     return h('div', { class: 'bubble in' },
       h('div', { class: 'cart-title' }, m.text),
+      m.changes?.length ? h('ul', { class: 'changes' }, m.changes.map((c) => h('li', null, c))) : null,
       cartRows(m.cart),
       h('div', { class: 'cart-total' }, h('span', null, 'Total'), h('span', null, rupees(m.cart.total))),
       h('div', { class: 'cart-foot' }, m.footer),
@@ -231,7 +232,7 @@ function renderChat() {
   const fresh = thread.slice(ui.spokenUpTo).filter((m) => m.from === 'shop');
   ui.spokenUpTo = thread.length;
   if (fresh.length && ui.interacted) {
-    const parts = fresh.map((m) => (m.kind === 'cart' ? `${m.text} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.kind === 'bill' ? m.text : m.text));
+    const parts = fresh.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.kind === 'bill' ? m.text : m.text));
     speak(parts.join(' '), $('ttsToggle').checked);
   }
 }
@@ -350,7 +351,7 @@ async function ownerCommand(orderId, text) {
   try {
     const r = await api(`/api/orders/${orderId}/command`, { text });
     ui.ownerDraft = '';
-    ui.ownerNotes = r.notes;
+    ui.ownerNotes = r.changes?.length ? [...r.notes, 'Customer has been sent the updated order'] : r.notes;
     setState(r.state);
   } catch (e) { toast(e.message, 'error'); }
 }

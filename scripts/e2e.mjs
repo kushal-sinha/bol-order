@@ -45,6 +45,8 @@ check('substitute accepted', s.orders[0].lines.some((l) => l.productId === 'yipp
 
 const edit = (await call(`/api/orders/${order.id}/command`, { text: 'ande 12 kar do' })).body;
 check('owner voice edit changes quantity', edit.notes?.[0] === 'Eggs: 6 pcs → 12 pcs', edit.notes?.[0]);
+const afterEdit = edit.state.thread.at(-1);
+check('customer is sent the owner\'s change', afterEdit.kind === 'cart' && afterEdit.changes?.[0] === 'Badla: Eggs 6 pcs → 12 pcs' && afterEdit.cart.total === edit.state.orders[0].total, afterEdit.changes?.[0]);
 
 s = (await call(`/api/orders/${order.id}/confirm`, {})).body;
 const bill = s.thread.at(-1);

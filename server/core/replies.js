@@ -16,6 +16,7 @@ export const say = {
   removed: (name) => `Theek hai, ${name} hata diya.`,
   askAgain: (name) => `Theek hai, ${name} hata diya. Kaunsa item chahiye tha? Phir se boliye.`,
   updated: () => 'Order update ho gaya:',
+  ownerUpdated: () => 'Dukaan ne aapka order update kiya:',
   confirmed: (code, total) => `Order ${code} confirm ho gaya. Total ${rupees(total)}.`,
   paid: (code) => `Payment mil gaya. Order ${code} jaldi pahunch jayega. Dhanyavaad!`,
   nothingToChange: () => 'Kaunsa item badalna hai? Item ka naam boliye.',

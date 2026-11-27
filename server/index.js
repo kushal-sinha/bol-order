@@ -74,8 +74,8 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   }));
 
   app.post('/api/orders/:id/command', wrap(async (req) => {
-    const { notes } = await engine.ownerEdit(req.params.id, req.body?.text);
-    return { notes, state: publicState() };
+    const { notes, changes } = await engine.ownerEdit(req.params.id, req.body?.text);
+    return { notes, changes, state: publicState() };
   }));
   app.post('/api/orders/:id/confirm', wrap(async (req) => { await engine.confirmOrder(req.params.id); return publicState(); }));
   app.post('/api/orders/:id/paid', wrap((req) => { engine.markPaid(req.params.id); return publicState(); }));

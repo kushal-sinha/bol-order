@@ -83,6 +83,8 @@ button { cursor: pointer; }
 .wave { display: inline-flex; gap: 2px; align-items: center; height: 14px; }
 .wave i { width: 3px; border-radius: 2px; background: var(--green-600); }
 @keyframes pop { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+.changes { margin: 2px 0 6px; padding: 6px 8px 6px 22px; background: var(--green-50); border-radius: 8px; font-size: 13px; color: var(--green-800); }
+.changes li { margin: 1px 0; }
 .cart-title { font-weight: 600; margin-bottom: 4px; }
 .cart-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 14px; }
 .cart-row .what { min-width: 0; }

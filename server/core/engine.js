@@ -20,6 +20,21 @@ const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
  * Two mentions that both carry a quantity ("2 litre tel aur 1 litre sarson ka tel")
  * are treated as two real items and left alone.
  */
+/** Customer-facing list of what the owner changed: "Badla: Eggs 6 pcs → 12 pcs". */
+export function describeChanges(before, afterLines) {
+  const after = afterLines.map((l) => ({ productId: l.productId, name: l.name, describe: l.describe }));
+  const changes = [];
+  for (const b of before) {
+    const a = after.find((x) => x.productId === b.productId);
+    if (!a) changes.push(`Hataya: ${b.name}`);
+    else if (a.describe !== b.describe) changes.push(`Badla: ${b.name} ${b.describe} → ${a.describe}`);
+  }
+  for (const a of after) {
+    if (!before.some((b) => b.productId === a.productId)) changes.push(`Joda: ${a.name} ${a.describe}`);
+  }
+  return changes;
+}
+
 export function mergeGenericMentions(results) {
   const words = (r) => new Set(tokenize(r.seg.item).filter((t) => t !== ',').map(canon));
   const isHit = (r) => (r.status === 'ok' || r.status === 'confirm') && r.product;
@@ -367,6 +382,7 @@ export class BolEngine {
     const t = String(text || '').trim();
     const notes = [];
     const mode = quantityMode(t);
+    const before = order.lines.map((l) => ({ productId: l.productId, name: l.name, describe: l.describe }));
     if (detectIntent(t) === 'remove') {
       const line = this.matchLine(order, stripCommandWords(t));
       if (line) { order.lines = order.lines.filter((l) => l !== line); notes.push(`Removed ${line.name}`); }
@@ -414,8 +430,17 @@ export class BolEngine {
     order.pending = order.pending.filter((q) => q.type !== 'confirm' || order.lines.some((l) => l.id === q.lineId));
     order.history = [...(order.history || []), { at: this.now().toISOString(), said: t, notes }];
     this.recompute(order);
+
+    // Tell the customer straight away, so their chat never shows an out-of-date cart.
+    const changes = describeChanges(before, order.lines);
+    if (changes.length) {
+      this.post({
+        from: 'shop', kind: 'cart', text: say.ownerUpdated(), changes,
+        footer: order.lines.length ? say.cartFooterDraft(order.total) : say.emptyOrder(), cart: this.cartSnapshot(order),
+      });
+    }
     this.store.save();
-    return { order, notes };
+    return { order, notes, changes };
   }
 
   async confirmOrder(orderId) {
