@@ -16,9 +16,7 @@ services:
       SHOP_UPI_ID: ${SHOP_UPI_ID:-}
       SHOP_NAME: ${SHOP_NAME:-}
     depends_on:
-      opensearch:
-        condition: service_started
-        required: false
+      - opensearch
     restart: unless-stopped
 
   opensearch:
