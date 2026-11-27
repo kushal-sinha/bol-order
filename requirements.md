@@ -9,6 +9,7 @@ What you need to run Bol Order, and what happens if something is missing.
 | **Docker** with Docker Compose | Docker Desktop (Mac or Windows) or Docker Engine with the Compose plugin (Linux). Start with `docker compose up --build`. |
 | **Memory (RAM)** | About **1.5 GB free**. OpenSearch uses about **1 GB** while running; the app itself uses about 30 MB. |
 | **Disk and download** | About **2.3 GB**: the OpenSearch image is about 2 GB, the app image about 250 MB. The first start downloads the OpenSearch image, which can take a few minutes on a slow connection. |
+| **Startup time** | The app is ready a few seconds after the build finishes. **OpenSearch takes about 30–60 seconds to boot.** You don't need to wait: the app works straight away with its built-in search (status chip: **Search · Local**) and switches to **Search · OpenSearch** by itself once it's ready. The very first run also downloads and builds the images, which adds a few minutes. |
 | **Port** | **3000** must be free. Open http://localhost:3000. |
 | **API keys** | **None.** No `.env` file is needed. Gemini is optional (see `.env.example`). |
 
