@@ -21,6 +21,8 @@ docker compose up --build
 
 Open **http://localhost:3000**. No API keys and no `.env` file are needed.
 
+See **[requirements.md](requirements.md)** for memory, disk, browser and microphone requirements (short version: about 1.5 GB of free RAM, Chrome or Edge for voice; in Firefox, type or tap a sample).
+
 - The app starts in a few seconds. OpenSearch takes about 30–60 seconds to boot; until then the app uses its built-in search (same scoring), and the status chip at the top switches to **Search: OpenSearch** when it is ready.
 - Voice input uses the browser's speech recognition: use **Chrome or Edge** (Safari also works). Allow the microphone when asked. You can also type, dictate with **Wispr Flow**, or tap a sample under the chat.
 
