@@ -64,10 +64,11 @@ export function mergeGenericMentions(results) {
 }
 
 export class BolEngine {
-  constructor({ store, search, ai = null, now = () => new Date() }) {
+  constructor({ store, search, ai = null, payments = null, now = () => new Date() }) {
     this.store = store;
     this.search = search;
     this.ai = ai;
+    this.payments = payments;
     this.now = now;
     this.unclearCount = 0;
   }
@@ -230,6 +231,48 @@ export class BolEngine {
     };
   }
 
+  /**
+   * Fixes up segments from fast speech before matching:
+   *  - "amul doodh sarso ka tel" (two products, no quantity between) is split in two
+   *    when each half matches a different product clearly better than the whole does;
+   *  - a stray quantity ("... sarso ka tel, aadha litre") goes to the item before it
+   *    that has none.
+   */
+  async segmentByCatalogue(segs) {
+    const out = [];
+    for (const seg of segs) {
+      if (seg.orphan) { out.push(seg); continue; }
+      const words = cleanText(seg.item).split(' ').filter(Boolean);
+      if (words.length < 2) { out.push(seg); continue; }
+      const whole = (await this.search.search(seg.item, { limit: 1 })).hits[0];
+      if (whole && whole.score >= 0.97) { out.push(seg); continue; }
+      let best = null;
+      for (let i = 1; i < words.length; i++) {
+        const left = words.slice(0, i).join(' '), right = words.slice(i).join(' ');
+        const [l, r] = await Promise.all([this.search.search(left, { limit: 1 }), this.search.search(right, { limit: 1 })]);
+        const lh = l.hits[0], rh = r.hits[0];
+        if (!lh || !rh || lh.product.id === rh.product.id) continue;
+        if (lh.score < THRESHOLDS.accept || rh.score < THRESHOLDS.accept) continue;
+        const total = lh.score + rh.score;
+        if (Math.min(lh.score, rh.score) > (whole?.score || 0) + 0.05 && (!best || total > best.total)) best = { left, right, total };
+      }
+      if (!best) { out.push(seg); continue; }
+      const qtyGoesLeft = seg.qtyPos !== 'post';
+      const base = { qty: null, unit: null, qtyExplicit: false, qtyPos: null };
+      const withQty = { qty: seg.qty, unit: seg.unit, qtyExplicit: seg.qtyExplicit, qtyPos: seg.qtyPos };
+      out.push({ ...seg, ...(qtyGoesLeft ? withQty : base), item: best.left, split: true });
+      out.push({ ...seg, ...(qtyGoesLeft ? base : withQty), item: best.right, split: true });
+    }
+    // Place stray quantities on the nearest earlier item without one.
+    const placed = [];
+    for (const seg of out) {
+      if (!seg.orphan) { placed.push(seg); continue; }
+      const target = [...placed].reverse().find((x) => x.qty == null);
+      if (target) Object.assign(target, { qty: seg.qty, unit: seg.unit, qtyExplicit: true, qtyPos: 'post' });
+    }
+    return placed;
+  }
+
   async extract(text) {
     if (this.ai?.enabled) {
       try {
@@ -250,7 +293,16 @@ export class BolEngine {
     this.store.save();
   }
 
-  async customerSays(text, { source = 'text' } = {}) {
+  /** A WhatsApp-style voice note: Gemini hears the audio, the engine does the rest. */
+  async customerVoiceNote(audio, mimeType) {
+    if (!this.ai?.enabled) throw Object.assign(new Error('Gemini is not configured'), { status: 501 });
+    const r = await this.ai.voiceNote(audio, mimeType);
+    if (!r.clear || !r.transcript) { this.customerUnclear(); return { transcript: r.transcript, clear: false }; }
+    await this.customerSays(r.transcript, { source: 'voice', segs: r.segs, by: 'gemini-audio' });
+    return { transcript: r.transcript, clear: true, items: r.segs };
+  }
+
+  async customerSays(text, { source = 'text', segs: given = null, by: givenBy = null } = {}) {
     const t = String(text || '').trim();
     if (!t) return this.customerUnclear();
     this.unclearCount = 0;
@@ -271,7 +323,9 @@ export class BolEngine {
       }
     }
 
-    const { segs, by } = await this.extract(t);
+    const extracted = given?.length ? { segs: given, by: givenBy || 'gemini' } : await this.extract(t);
+    const by = extracted.by;
+    const segs = await this.segmentByCatalogue(extracted.segs);
     const mode = quantityMode(t);
     const touched = new Set(); // products already written by this message: a second mention adds
     const fresh = [];
@@ -463,7 +517,7 @@ export class BolEngine {
     return { order, notes, changes };
   }
 
-  async confirmOrder(orderId) {
+  async confirmOrder(orderId, req = null) {
     const order = this.order(orderId);
     if (!order) throw new Error('Order not found');
     if (order.status !== 'draft') throw new Error('Order already confirmed');
@@ -474,8 +528,28 @@ export class BolEngine {
     order.confirmedAt = this.now().toISOString();
     this.recompute(order);
     const shop = this.state.shop;
-    order.payment = await buildUpiPayment({ upiId: shop.upiId, payee: shop.name, amount: order.total, note: `Bol Order ${order.code}` });
+    order.payment = this.payments
+      ? await this.payments.createLink(order, shop, req)
+      : await buildUpiPayment({ upiId: shop.upiId, payee: shop.name, amount: order.total, note: `Bol Order ${order.code}` });
     this.post({ from: 'shop', kind: 'bill', text: say.confirmed(order.code, order.total), cart: this.cartSnapshot(order), payment: order.payment });
+    this.store.save();
+    return order;
+  }
+
+  /** Called only after a verified payment webhook. */
+  paidByWebhook(order, info) {
+    if (order.status === 'paid') return order;
+    order.status = 'paid';
+    order.paidAt = this.now().toISOString();
+    order.paidVia = info;
+    this.post({ from: 'shop', kind: 'info', tone: 'success', text: `${say.paid(order.code)} (UPI · ${info.paymentId})` });
+    this.store.save();
+    return order;
+  }
+
+  paymentFailed(order, info) {
+    order.lastPaymentError = info.reason;
+    this.post({ from: 'shop', kind: 'info', tone: 'warn', text: `Payment nahi hua (${info.reason}). Usi link se dobara try karein.` });
     this.store.save();
     return order;
   }

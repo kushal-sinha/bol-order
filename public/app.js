@@ -78,8 +78,10 @@ async function sendCustomer(text, source = 'text') {
 const lang = () => $('lang').value;
 let customerVoice = null;
 function voiceMode() {
+  const gemini = recorderSupported() && ui.state?.status.ai.gemini;
+  if (gemini && ui.voicePref !== 'captions') return 'recorder';
   if (speechSupported()) return 'speech';
-  if (recorderSupported() && ui.state?.status.ai.gemini) return 'recorder';
+  if (gemini) return 'recorder';
   return 'none';
 }
 
@@ -107,14 +109,14 @@ function startCustomerVoice() {
     });
   } else {
     customerVoice = new RecorderInput({
-      onState: (on) => { show(on); if (on) $('listeningLabel').textContent = 'Recording… (Gemini will transcribe)'; },
+      onState: (on) => { show(on); if (on) { $('listeningLabel').textContent = 'Recording voice note…'; $('interim').textContent = 'Gemini will listen to it, like a WhatsApp voice note. Release to send.'; } },
       onError: (m) => toast(m, 'error'),
       onFinal: async (payload) => {
         if (!payload) { setState(await api('/api/customer/unclear', {})); return; }
         try {
-          const r = await api('/api/customer/transcribe', payload);
-          if (!r.clear || !r.transcript) setState(await api('/api/customer/unclear', {}));
-          else sendCustomer(r.transcript, 'voice');
+          toast('Gemini is listening to the voice note…');
+          const r = await api('/api/customer/voice-note', payload);
+          setState(r.state);
         } catch (e) { toast(e.message, 'error'); }
       },
     });
@@ -147,9 +149,10 @@ function renderStatus() {
   const searchCls = search.engine === 'opensearch' ? 'ok' : search.state === 'off' ? '' : 'warn';
   const searchLabel = search.engine === 'opensearch' ? 'OpenSearch' : search.state === 'connecting' ? 'Local (OpenSearch starting)' : search.state === 'degraded' ? 'Local fallback' : 'Local';
   chips.push(h('span', { class: `chip ${searchCls}`, title: search.detail }, h('span', { class: 'dot' }), 'Search ', h('b', null, searchLabel)));
-  chips.push(h('span', { class: `chip ${s.ai.gemini ? 'ok' : ''}`, title: s.ai.detail }, h('span', { class: 'dot' }), 'Understanding ', h('b', null, s.ai.gemini ? 'Gemini' : 'Hinglish rules')));
+  chips.push(h('span', { class: `chip ${s.ai.gemini ? 'ok' : ''}`, title: s.ai.detail }, h('span', { class: 'dot' }), 'Understanding ', h('b', null, s.ai.gemini ? (s.ai.backend === 'vertex' ? 'Gemini · Vertex AI' : 'Gemini') : 'Hinglish rules')));
   const vm = voiceMode();
   chips.push(h('span', { class: `chip ${vm === 'none' ? 'warn' : 'ok'}`, title: vm === 'none' ? 'Use Chrome/Edge/Safari for voice, or type / dictate with Wispr Flow' : '' }, h('span', { class: 'dot' }), 'Voice ', h('b', null, vm === 'speech' ? 'Browser speech' : vm === 'recorder' ? 'Gemini audio' : 'Type or Wispr Flow')));
+  if (s.payments) chips.push(h('span', { class: 'chip ok', title: `${s.payments.detail}. Webhook: ${s.payments.webhookUrl}` }, h('span', { class: 'dot' }), 'Payments ', h('b', null, s.payments.provider === 'razorpay' ? 'Razorpay + webhook' : 'Test gateway + webhook')));
   const shop = ui.state.shop;
   chips.push(h('span', { class: `chip ${shop.upiIsDemo ? 'warn' : 'ok'}`, title: shop.upiIsDemo ? 'Bills use a demo UPI ID that no app will accept. Set your real one in Catalogue → Shop details.' : `Payments go to ${shop.upiId}` }, h('span', { class: 'dot' }), 'UPI ', h('b', null, shop.upiIsDemo ? 'Demo ID' : shop.upiId)));
   $('status').replaceChildren(...chips);
@@ -200,9 +203,12 @@ function renderMessage(m, isLastShop) {
       h('div', { class: 'bill-head' }, '✓ ', m.text),
       cartRows(m.cart),
       h('div', { class: 'cart-total' }, h('span', null, 'Total'), h('span', null, rupees(m.cart.total))),
-      h('a', { class: 'pay', href: m.payment.link }, `Pay ${rupees(m.cart.total)} via UPI`),
-      m.payment.demo ? h('div', { class: 'demo-upi' }, 'Demo UPI ID: payment will not go through. The shop has not set its real UPI ID yet.') : null,
-      h('div', { class: 'qr' }, h('div', { class: 'code', trustedSvg: m.payment.qrSvg, role: 'img', 'aria-label': 'UPI QR code' }), h('small', null, 'On a phone, tap Pay to open GPay, PhonePe, Paytm or BHIM. On a computer, scan this QR.')),
+      m.payment.payUrl
+        ? h('a', { class: 'pay', href: m.payment.payUrl, target: '_blank', rel: 'noopener' }, `Pay ${rupees(m.cart.total)} via UPI`)
+        : h('a', { class: 'pay', href: m.payment.link }, `Pay ${rupees(m.cart.total)} via UPI`),
+      m.payment.provider === 'sandbox' ? h('div', { class: 'demo-upi' }, 'Test payment link: no real money moves. The shop is told automatically when it is paid.') : null,
+      !m.payment.payUrl && m.payment.demo ? h('div', { class: 'demo-upi' }, 'Demo UPI ID: payment will not go through. The shop has not set its real UPI ID yet.') : null,
+      h('div', { class: 'qr' }, h('div', { class: 'code', trustedSvg: m.payment.qrSvg, role: 'img', 'aria-label': 'Payment link QR code' }), h('small', null, m.payment.payUrl ? 'Tap Pay, or scan this QR with your phone to open the payment link.' : 'On a phone, tap Pay to open GPay, PhonePe, Paytm or BHIM. On a computer, scan this QR.')),
       h('div', { class: 'meta' }, time(m.at)));
   }
   const bubble = h('div', { class: `bubble in ${m.tone || ''}` }, h('div', null, m.text));
@@ -314,13 +320,19 @@ function renderDetail(o) {
     parts.push(h('div', { class: 'actions' },
       h('button', { class: 'btn primary', type: 'button', disabled: !o.lines.length, onclick: () => confirmOrder(o.id) }, `Confirm and send bill · ${rupees(o.total)}`)));
   } else if (o.status === 'confirmed') {
-    parts.push(h('div', { class: 'notice ok' }, `Bill with UPI link sent to ${o.customer.name}. Mark it paid when the money arrives.`));
-    if (o.payment?.demo) parts.push(h('div', { class: 'notice warn' }, `This bill uses the demo UPI ID (${o.payment.upiId}), so no money can be paid. Set your real UPI ID in Catalogue → Shop details before taking real orders.`));
+    parts.push(h('div', { class: 'notice ok' }, o.payment?.payUrl
+      ? `Payment link sent to ${o.customer.name}. This order turns Paid by itself when the payment webhook arrives.`
+      : `Bill with UPI link sent to ${o.customer.name}. Mark it paid when the money arrives.`));
+    if (!o.payment?.payUrl && o.payment?.demo) parts.push(h('div', { class: 'notice warn' }, `This bill uses the demo UPI ID (${o.payment.upiId}), so no money can be paid. Set your real UPI ID in Catalogue → Shop details before taking real orders.`));
+    parts.push(paymentTimeline(o));
     parts.push(h('div', { class: 'actions' },
-      h('button', { class: 'btn primary', type: 'button', onclick: () => markPaid(o.id) }, 'Mark as paid'),
-      h('a', { class: 'btn', href: o.payment.link }, 'Open UPI link')));
+      o.payment?.payUrl ? h('a', { class: 'btn primary', href: o.payment.payUrl, target: '_blank', rel: 'noopener' }, 'Open payment link') : null,
+      h('button', { class: `btn ${o.payment?.payUrl ? '' : 'primary'}`, type: 'button', onclick: () => markPaid(o.id) }, o.payment?.payUrl ? 'Paid in cash' : 'Mark as paid')));
   } else {
-    parts.push(h('div', { class: 'notice ok' }, `Paid ${rupees(o.total)}. Order closed.`));
+    parts.push(h('div', { class: 'notice ok' }, o.paidVia
+      ? `Paid ${rupees(o.total)} by UPI (${o.paidVia.paymentId}), confirmed by a verified webhook. Order closed.`
+      : `Paid ${rupees(o.total)}. Order closed.`));
+    if (o.paymentEvents?.length) parts.push(paymentTimeline(o));
   }
 
   if (o.lastDebug?.length) {
@@ -331,6 +343,20 @@ function renderDetail(o) {
         o.lastDebug.map((d) => h('tr', null, h('td', null, `"${d.query}"`), h('td', null, d.status.replace('_', ' ')), h('td', { class: 'score' }, d.top.map((t) => `${t.id} ${Math.round(t.score * 100)}%`).join(' · ') || '—'))))));
   }
   return h('div', { class: 'detail' }, parts);
+}
+
+const EVENT_LABEL = {
+  link_created: 'Payment link created', webhook_verified: 'Webhook received, signature verified', paid: 'Order marked paid automatically',
+  failed: 'Payment failed', duplicate_ignored: 'Duplicate webhook ignored', amount_mismatch: 'Amount mismatch: not marked paid',
+  signature_rejected: 'Webhook rejected: bad signature', ignored: 'Event ignored',
+};
+function paymentTimeline(o) {
+  const events = o.paymentEvents || [];
+  return h('div', { class: 'timeline', 'aria-label': 'Payment events' },
+    h('div', { class: 'timeline-title' }, 'Payment events'),
+    events.length ? events.map((e) => h('div', { class: `tl ${e.type}` },
+      h('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
+      h('div', null, h('strong', null, EVENT_LABEL[e.type] || e.type), h('small', null, `${time(e.at)} · ${e.detail}`)))) : h('small', null, 'Waiting for payment…'));
 }
 
 let ownerVoice = null;

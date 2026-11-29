@@ -12,7 +12,7 @@ const build = (pairs) => {
 export const NUMBER_WORDS = build([
   ['one ek ekh ondru onnu ondu', 1],
   ['two do doh don rendu irandu eradu yeradu', 2],
-  ['three teen tin tiin moonu munu', 3],
+  ['three teen tin tiin moonu munu mooru muru', 3],
   ['four char chaar naalu nalu naalku nalku', 4],
   ['five paanch panch paanc panj paach anju aindhu aidu', 5],
   ['six chhe che chah chhah chheh chha chhey cheh chhai chhaha saha aaru', 6],
@@ -75,6 +75,8 @@ export const FILLERS = new Set([
   'wala wali wale vala vali vale ka ki ke ko se mein me',
   'the a an of some want need i give me get my us our please',
   'hai hain tha thi aaj abhi bhi also',
+  'umm um uh hmm matlab woh wo voh acha accha achha haan haa ok okay theek thik bas',
+  'hello hi hey namaste namaskar namaskara',
   'anna akka kodi kodu beku bekagide swalpa dayavittu nange namge kalsi kalisi kottu',
   'ek', // "ek" alone before an item behaves like the article "a"; handled as 1 by the parser first
 ].join(' ').split(' ').map(canon));

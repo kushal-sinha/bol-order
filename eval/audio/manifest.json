@@ -1,0 +1,631 @@
+{
+  "settings": {
+    "format": "OGG/Opus 16 kHz mono (WhatsApp voice note format)",
+    "conditions": [
+      {
+        "name": "quiet",
+        "snrDb": 25,
+        "color": "pink",
+        "speed": 1.1
+      },
+      {
+        "name": "home",
+        "snrDb": 12,
+        "color": "pink",
+        "speed": 1.2
+      },
+      {
+        "name": "street",
+        "snrDb": 6,
+        "color": "brown",
+        "speed": 1.25
+      }
+    ],
+    "voices": {
+      "latin": "Rishi (en-IN)",
+      "devanagari": "Lekha (hi-IN)"
+    }
+  },
+  "files": [
+    {
+      "id": "hw-01",
+      "file": "hw-01.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.5
+    },
+    {
+      "id": "hw-02",
+      "file": "hw-02.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.9
+    },
+    {
+      "id": "hw-03",
+      "file": "hw-03.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Lekha",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 2.2
+    },
+    {
+      "id": "hw-05",
+      "file": "hw-05.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 2.6
+    },
+    {
+      "id": "hw-06",
+      "file": "hw-06.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 1.9
+    },
+    {
+      "id": "hw-07",
+      "file": "hw-07.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 3.2
+    },
+    {
+      "id": "hw-08",
+      "file": "hw-08.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 2.1
+    },
+    {
+      "id": "hw-09",
+      "file": "hw-09.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2
+    },
+    {
+      "id": "hw-10",
+      "file": "hw-10.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.9
+    },
+    {
+      "id": "hw-11",
+      "file": "hw-11.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 1.7
+    },
+    {
+      "id": "hw-12",
+      "file": "hw-12.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.9
+    },
+    {
+      "id": "hw-13",
+      "file": "hw-13.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.6
+    },
+    {
+      "id": "hw-14",
+      "file": "hw-14.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 2.3
+    },
+    {
+      "id": "hw-15",
+      "file": "hw-15.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.5
+    },
+    {
+      "id": "hw-16",
+      "file": "hw-16.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 2.4
+    },
+    {
+      "id": "hw-17",
+      "file": "hw-17.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.6
+    },
+    {
+      "id": "hw-18",
+      "file": "hw-18.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Lekha",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 1.4
+    },
+    {
+      "id": "hw-19",
+      "file": "hw-19.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Lekha",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.3
+    },
+    {
+      "id": "hw-20",
+      "file": "hw-20.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 1.7
+    },
+    {
+      "id": "hw-21",
+      "file": "hw-21.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 1.7
+    },
+    {
+      "id": "hw-22",
+      "file": "hw-22.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.5
+    },
+    {
+      "id": "hw-23",
+      "file": "hw-23.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 2.8
+    },
+    {
+      "id": "hw-24",
+      "file": "hw-24.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.4
+    },
+    {
+      "id": "hw-25",
+      "file": "hw-25.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 2.4
+    },
+    {
+      "id": "gen-001",
+      "file": "gen-001.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.8
+    },
+    {
+      "id": "gen-002",
+      "file": "gen-002.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.7
+    },
+    {
+      "id": "gen-003",
+      "file": "gen-003.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 2.9
+    },
+    {
+      "id": "gen-004",
+      "file": "gen-004.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.5
+    },
+    {
+      "id": "gen-005",
+      "file": "gen-005.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 4.8
+    },
+    {
+      "id": "gen-006",
+      "file": "gen-006.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.9
+    },
+    {
+      "id": "gen-007",
+      "file": "gen-007.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.3
+    },
+    {
+      "id": "gen-008",
+      "file": "gen-008.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.6
+    },
+    {
+      "id": "gen-009",
+      "file": "gen-009.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 4.1
+    },
+    {
+      "id": "gen-010",
+      "file": "gen-010.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 4.3
+    },
+    {
+      "id": "gen-011",
+      "file": "gen-011.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 4.5
+    },
+    {
+      "id": "gen-012",
+      "file": "gen-012.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 4
+    },
+    {
+      "id": "gen-013",
+      "file": "gen-013.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 6.3
+    },
+    {
+      "id": "gen-014",
+      "file": "gen-014.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 1.3
+    },
+    {
+      "id": "gen-015",
+      "file": "gen-015.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 3.1
+    },
+    {
+      "id": "gen-016",
+      "file": "gen-016.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 2
+    },
+    {
+      "id": "gen-017",
+      "file": "gen-017.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 1.6
+    },
+    {
+      "id": "gen-018",
+      "file": "gen-018.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 5.7
+    },
+    {
+      "id": "gen-019",
+      "file": "gen-019.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3
+    },
+    {
+      "id": "gen-020",
+      "file": "gen-020.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.1
+    },
+    {
+      "id": "gen-021",
+      "file": "gen-021.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 3.8
+    },
+    {
+      "id": "gen-022",
+      "file": "gen-022.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.5
+    },
+    {
+      "id": "gen-023",
+      "file": "gen-023.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 5
+    },
+    {
+      "id": "gen-024",
+      "file": "gen-024.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 2.6
+    },
+    {
+      "id": "gen-025",
+      "file": "gen-025.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 5.6
+    },
+    {
+      "id": "gen-026",
+      "file": "gen-026.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 3.3
+    },
+    {
+      "id": "gen-027",
+      "file": "gen-027.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 5.1
+    },
+    {
+      "id": "gen-028",
+      "file": "gen-028.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 5.6
+    },
+    {
+      "id": "gen-029",
+      "file": "gen-029.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2.5
+    },
+    {
+      "id": "gen-030",
+      "file": "gen-030.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 1.5
+    },
+    {
+      "id": "gen-031",
+      "file": "gen-031.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 4.6
+    },
+    {
+      "id": "gen-032",
+      "file": "gen-032.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 2
+    },
+    {
+      "id": "gen-033",
+      "file": "gen-033.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 6.6
+    },
+    {
+      "id": "gen-034",
+      "file": "gen-034.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "quiet",
+      "snrDb": 25,
+      "speed": 1.1,
+      "seconds": 3.5
+    },
+    {
+      "id": "gen-035",
+      "file": "gen-035.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "home",
+      "snrDb": 12,
+      "speed": 1.2,
+      "seconds": 4.8
+    },
+    {
+      "id": "gen-036",
+      "file": "gen-036.ogg",
+      "mimeType": "audio/ogg",
+      "voice": "Rishi",
+      "noise": "street",
+      "snrDb": 6,
+      "speed": 1.25,
+      "seconds": 4.5
+    }
+  ]
+}

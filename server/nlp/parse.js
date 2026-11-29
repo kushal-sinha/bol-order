@@ -7,7 +7,7 @@ import {
   YES, NO, REMOVE_WORDS, SET_WORDS,
 } from './lexicon.js';
 
-const VERBS_BEFORE_DO = new Set(['bhej', 'bhejo', 'de', 'kar', 'le', 'dal', 'daal', 'rakh', 'bata', 'hata', 'nikal', 'dikha', 'send'].map(canon));
+const VERBS_BEFORE_DO = new Set(['bhej', 'bhejo', 'de', 'kar', 'le', 'dal', 'daal', 'rakh', 'bata', 'hata', 'nikal', 'dikha', 'send', 'bhijwa', 'pahuncha', 'dila'].map(canon));
 const MONEY_WORDS = new Set(['rs', 'rupay', 'rupaye', 'rupee', 'rupees', 'rupiya', 'inr', 'only'].map(canon));
 
 /**
@@ -28,9 +28,17 @@ export function readNumber(tokens, i) {
   if (NUMBER_WORDS.has(c)) {
     const nextTok = tokens[i + 1];
     const prev = tokens[i - 1] ? canon(tokens[i - 1]) : '';
-    // "bhej do", "kar do", "de do" -> "do" is a verb, not 2. Same for a trailing "ek".
-    if ((c === 'do' || c === 'ek') && (!nextTok || SEPARATORS.has(canon(nextTok)) || VERBS_BEFORE_DO.has(prev))) return null;
-    if (c === 'do' && nextTok && FILLERS.has(canon(nextTok)) && !UNIT_WORDS.has(canon(nextTok))) return null;
+    if (c === 'do' || c === 'ek') {
+      // "bhej do", "kar do", "de do": a verb, not 2.
+      // ...unless a unit follows: "arhar dal do kilo" (dal = lentils) is 2 kilo.
+      if (VERBS_BEFORE_DO.has(prev) && !(nextTok && UNIT_WORDS.has(canon(nextTok)))) return null;
+      const atEnd = !nextTok || SEPARATORS.has(canon(nextTok));
+      // "colgate do", "chai patti ek": after a product word, at the end of an item, it is a number.
+      const afterContent = prev && !FILLERS.has(prev) && !SEPARATORS.has(prev) && !NUMBER_WORDS.has(prev) && !UNIT_WORDS.has(prev);
+      if (atEnd) return afterContent ? { value: NUMBER_WORDS.get(c), next: i + 1 } : null;
+      // "ek order hai", "do na": followed by filler, not a quantity.
+      if (FILLERS.has(canon(nextTok)) && !UNIT_WORDS.has(canon(nextTok))) return null;
+    }
     return { value: NUMBER_WORDS.get(c), next: i + 1 };
   }
   return null;
@@ -40,15 +48,24 @@ export function readNumber(tokens, i) {
 export function parseOrder(text) {
   const tokens = tokenize(text);
   const segments = [];
-  let cur = { qty: null, unit: null, words: [] };
+  let cur = { qty: null, unit: null, words: [], pos: null };
+
+  // Does this speaker put quantities before items ("2 kilo aata") or after ("aata 2 kilo")?
+  // Decided from the first meaningful word; mixed sentences are still handled per item.
+  const firstIdx = tokens.findIndex((t) => !FILLERS.has(canon(t)) && !SEPARATORS.has(canon(t)) && !MONEY_WORDS.has(canon(t)));
+  const prefixStyle = firstIdx === -1 || Boolean(readNumber(tokens, firstIdx)) || UNIT_WORDS.has(canon(tokens[firstIdx]));
 
   const flush = () => {
     if (cur.words.length) {
-      segments.push({ item: cur.words.join(' '), qty: cur.qty, unit: cur.unit, qtyExplicit: cur.qty !== null });
-    } else if (cur.qty !== null && segments.length && segments.at(-1).qty === null) {
-      Object.assign(segments.at(-1), { qty: cur.qty, unit: cur.unit, qtyExplicit: true }); // "aata, 2 kilo"
+      segments.push({ item: cur.words.join(' '), qty: cur.qty, unit: cur.unit, qtyExplicit: cur.qty !== null, qtyPos: cur.qty !== null ? cur.pos : null });
+    } else if (cur.qty !== null) {
+      if (segments.length && segments.at(-1).qty === null) {
+        Object.assign(segments.at(-1), { qty: cur.qty, unit: cur.unit, qtyExplicit: true, qtyPos: 'post' }); // "aata, 2 kilo"
+      } else {
+        segments.push({ item: '', qty: cur.qty, unit: cur.unit, qtyExplicit: true, orphan: true }); // placed later by the engine
+      }
     }
-    cur = { qty: null, unit: null, words: [] };
+    cur = { qty: null, unit: null, words: [], pos: null };
   };
 
   for (let i = 0; i < tokens.length; i++) {
@@ -64,20 +81,23 @@ export function parseOrder(text) {
       if (tokens[j] && UNIT_WORDS.has(canon(tokens[j]))) { unit = UNIT_WORDS.get(canon(tokens[j])); j++; }
       const endsHere = j >= tokens.length || SEPARATORS.has(canon(tokens[j])) ||
         tokens.slice(j).every((t) => FILLERS.has(canon(t)) && !readNumber(tokens, tokens.indexOf(t)));
-      if (cur.words.length && cur.qty === null && endsHere) {
-        // Quantity after the item: "Fortune oil 5 litre".
-        cur.qty = num.value; cur.unit = unit;
+      if (cur.words.length && cur.qty === null && (endsHere || !prefixStyle)) {
+        // Quantity after the item: "Fortune oil 5 litre", "sakkare ondu kilo uppu ondu packet".
+        cur.qty = num.value; cur.unit = unit; cur.pos = 'post';
+        if (!prefixStyle) flush();
       } else {
         if (cur.words.length || cur.qty !== null) flush();
-        cur.qty = num.value; cur.unit = unit;
+        cur.qty = num.value; cur.unit = unit; cur.pos = 'pre';
       }
       i = j - 1;
       continue;
     }
     if (UNIT_WORDS.has(c)) {
       const unit = UNIT_WORDS.get(c);
-      if (cur.qty === null && !cur.words.length) { cur.qty = 1; cur.unit = unit; } // "darjan ande"
-      else if (!cur.unit) cur.unit = unit;
+      if (cur.qty === null && !cur.words.length) { cur.qty = 1; cur.unit = unit; continue; } // "darjan ande"
+      // After a product word, a unit-like token is part of the name: "parle g", "5 star".
+      if (cur.words.length) { cur.words.push(tok); continue; }
+      if (!cur.unit) cur.unit = unit;
       continue;
     }
     if (FILLERS.has(c)) continue;

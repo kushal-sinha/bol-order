@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bol Order · Accuracy report</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body { overflow-y: auto; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); margin: 4px 0 0; max-width: 760px; }
+    .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .mode { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .mode h2 { margin: 0 0 2px; font-size: 15px; }
+    .mode .sub { color: var(--ink-3); font-size: 12.5px; }
+    .big { font-size: 44px; font-weight: 700; letter-spacing: -.02em; margin: 8px 0 2px; }
+    .big.pass { color: var(--green-700); }
+    .big.fail { color: var(--red-700); }
+    .target { font-size: 13px; font-weight: 600; }
+    .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13.5px; margin-top: 10px; }
+    .kv span:nth-child(even) { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--ink-3); font-size: 12px; font-weight: 600; background: #fafbfa; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .fail-list { display: flex; flex-direction: column; gap: 8px; }
+    .fail-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+    .fail-item q { font-style: italic; }
+    .fail-item small { color: var(--ink-3); display: block; margin-top: 2px; }
+    .pill-sm { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; margin-right: 4px; }
+    .pill-sm.asked { background: var(--saffron-100); color: var(--saffron-700); }
+    .pill-sm.wrongQty, .pill-sm.missed, .pill-sm.extra { background: var(--red-50); color: var(--red-700); }
+    nav a { color: var(--green-700); font-weight: 600; text-decoration: none; font-size: 14px; }
+    .note { font-size: 13px; color: var(--ink-2); background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav><a href="/">← Back to Bol Order</a></nav>
+    <div>
+      <h1>Accuracy report: noisy, rapid, code-switched voice orders</h1>
+      <p class="lead">Target: <b>90% of items auto-matched</b> (right product and right quantity, added with no question). Every result below was produced by the same pipeline the app runs: understanding → catalogue search → pack planner. Prices are always computed in code.</p>
+    </div>
+    <div class="modes" id="modes"><div class="note">Loading…</div></div>
+    <div class="note" id="method"></div>
+    <h2 style="margin:6px 0 0;font-size:17px">By kind of voice note</h2>
+    <div id="kinds"></div>
+    <h2 style="margin:6px 0 0;font-size:17px">Every case that was not auto-matched</h2>
+    <div class="fail-list" id="fails"></div>
+  </div>
+  <script>
+    const LABEL = { rules: 'Built-in Hinglish parser', 'gemini-text': 'Gemini · text transcripts', 'gemini-audio': 'Gemini · noisy audio voice notes' };
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    (async () => {
+      const res = await fetch('/api/eval/results');
+      if (!res.ok) { document.getElementById('modes').innerHTML = '<div class="note">No evaluation results yet.</div>'; return; }
+      const data = await res.json();
+      const modes = Object.keys(LABEL).filter((m) => data[m]);
+      document.getElementById('modes').innerHTML = modes.map((m) => {
+        const s = data[m];
+        return `<div class="mode"><h2>${LABEL[m]}</h2><div class="sub">${esc(s.engine)}${s.model ? ` · ${esc(s.model)}` : ''}</div>
+          <div class="big ${s.meetsTarget ? 'pass' : 'fail'}">${s.autoMatchRate}%</div>
+          <div class="target">${s.meetsTarget ? '✓ meets' : '✗ below'} the 90% target</div>
+          <div class="kv"><span>Voice notes</span><span>${s.cases}</span><span>Items expected</span><span>${s.goldItems}</span>
+          <span>Auto-matched</span><span>${s.outcomes.auto}</span><span>Asked the customer first</span><span>${s.outcomes.asked}</span>
+          <span>Wrong quantity</span><span>${s.outcomes.wrongQty}</span><span>Missed</span><span>${s.outcomes.missed}</span><span>Extra items</span><span>${s.outcomes.extra}</span>
+          <span>Silent errors (no question asked)</span><span>${s.silentErrors} (${s.silentErrorRate}%)</span>
+          ${s.avgLatencyMs ? `<span>Average response time</span><span>${(s.avgLatencyMs / 1000).toFixed(1)} s</span>` : ''}
+          <span>Run at</span><span>${new Date(s.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span></div></div>`;
+      }).join('');
+      const audio = data['gemini-audio']?.audio;
+      document.getElementById('method').innerHTML = `<b>How the test set is built.</b> ${data.rules?.cases || ''} orders: 25 hand-written real-world voice notes (Devanagari, Kannada script, Tamil and Marathi words, fractions like "dedh" and "paav", speech-to-text spellings like "chhah" and "anday", items the shop does not sell, small talk) plus 150 generated ones mixing Hinglish, Kannada and Tamil product names and numbers, fillers ("umm", "matlab"), and 35% "rapid" run-on speech with no "aur" between items. Generation is seeded, so every run uses the same set.
+        ${audio ? `<br><br><b>Audio.</b> Each audio case was synthesised with Indian voices (${esc(audio.voices.latin)}, ${esc(audio.voices.devanagari)}), sped up ${audio.conditions.map((c) => `${c.speed}×`).join('/')}, mixed with background noise at ${audio.conditions.map((c) => `${c.snrDb} dB SNR (${c.name})`).join(', ')}, and encoded as ${esc(audio.format)}. Gemini receives the audio itself, not a transcript.` : ''}`;
+      const kinds = new Set(modes.flatMap((m) => Object.keys(data[m].byKind)));
+      document.getElementById('kinds').innerHTML = `<table><thead><tr><th>Kind</th>${modes.map((m) => `<th class="num">${LABEL[m]}</th>`).join('')}</tr></thead><tbody>${[...kinds].map((k) => `<tr><td>${esc(k)}</td>${modes.map((m) => { const v = data[m].byKind[k]; return `<td class="num">${v && v.autoRate != null ? `${v.autoRate}% <small style="color:var(--ink-3)">(${v.auto}/${v.items})</small>` : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+      document.getElementById('fails').innerHTML = modes.map((m) => `<h3 style="margin:8px 0 0;font-size:14px">${LABEL[m]}: ${data[m].failures.length} case(s)</h3>` + data[m].failures.map((f) => `<div class="fail-item"><q>${esc(f.text)}</q>${f.transcript ? `<small>Gemini heard: “${esc(f.transcript)}”</small>` : ''}<div style="margin-top:6px">${f.items.map((i) => `<span class="pill-sm ${i.outcome}">${i.outcome}</span>${esc(i.productId)}${i.got != null ? ` (got ${i.got}, expected ${i.want})` : ''}`).join(' · ')}${f.extras.map((e) => ` <span class="pill-sm extra">extra</span>${esc(e.productId)}`).join('')}</div></div>`).join('')).join('');
+    })();
+  </script>
+</body>
+</html>

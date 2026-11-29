@@ -1,0 +1,241 @@
+{
+  "rules": {
+    "mode": "rules",
+    "at": "2026-11-29T11:50:35.170Z",
+    "engine": "Built-in Hinglish parser (no AI)",
+    "model": null,
+    "avgLatencyMs": null,
+    "errors": 0,
+    "cases": 175,
+    "goldItems": 438,
+    "autoMatchRate": 97.9,
+    "target": 90,
+    "meetsTarget": true,
+    "outcomes": {
+      "auto": 429,
+      "asked": 5,
+      "wrongQty": 3,
+      "missed": 1,
+      "extra": 0
+    },
+    "silentErrors": 3,
+    "silentErrorRate": 0.7,
+    "byKind": {
+      "reference": {
+        "cases": 1,
+        "items": 3,
+        "auto": 3,
+        "autoRate": 100
+      },
+      "stt-noise": {
+        "cases": 4,
+        "items": 9,
+        "auto": 9,
+        "autoRate": 100
+      },
+      "devanagari": {
+        "cases": 3,
+        "items": 6,
+        "auto": 6,
+        "autoRate": 100
+      },
+      "kannada-script": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "kannada-latin": {
+        "cases": 2,
+        "items": 4,
+        "auto": 4,
+        "autoRate": 100
+      },
+      "fractions": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "rapid": {
+        "cases": 54,
+        "items": 143,
+        "auto": 135,
+        "autoRate": 94.4
+      },
+      "tamil-mix": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "marathi-mix": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "brand-first": {
+        "cases": 2,
+        "items": 4,
+        "auto": 4,
+        "autoRate": 100
+      },
+      "generic-then-specific": {
+        "cases": 1,
+        "items": 1,
+        "auto": 1,
+        "autoRate": 100
+      },
+      "filler": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "english": {
+        "cases": 1,
+        "items": 3,
+        "auto": 3,
+        "autoRate": 100
+      },
+      "not-sold": {
+        "cases": 1,
+        "items": 0,
+        "auto": 0,
+        "autoRate": null
+      },
+      "small-talk": {
+        "cases": 1,
+        "items": 0,
+        "auto": 0,
+        "autoRate": null
+      },
+      "code-switched": {
+        "cases": 100,
+        "items": 255,
+        "auto": 254,
+        "autoRate": 99.6
+      }
+    },
+    "failures": [
+      {
+        "id": "gen-052",
+        "kind": "rapid",
+        "text": "bhaiya ek paket son oil 1 paket salt bhej dijiye jaldi",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-057",
+        "kind": "rapid",
+        "text": "bhaiya ek order hai paav kilo tomato ondu dozen anda haan 2 paket son oil bhej dena",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 2000,
+            "got": 2000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-107",
+        "kind": "rapid",
+        "text": "uncle aadha litre son oil ghar pe bhej do",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-122",
+        "kind": "rapid",
+        "text": "bhaiya do darjan anda haan 2 packet colgate potato 500 gram haan sun oil 2 paket bhej do",
+        "items": [
+          {
+            "productId": "potato",
+            "outcome": "wrongQty",
+            "want": 500,
+            "got": 2000,
+            "silent": true
+          },
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "wrongQty",
+            "want": 2000,
+            "got": 1000,
+            "silent": true
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-123",
+        "kind": "code-switched",
+        "text": "anna swalpa 500 gram batata aur do colgate paste mattu teen keji tamaatar aur phir ek paket son oil de do bhaiya",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-128",
+        "kind": "rapid",
+        "text": "bhaiya ek order hai do lux sabun 5 litre son oil chahiye",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 5000,
+            "got": 5000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-133",
+        "kind": "rapid",
+        "text": "anna do surf exel sunflower tel 2 packet shakkar 500 gram dedh kilo aloogadde bhej dijiye jaldi",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "missed",
+            "want": 2000
+          },
+          {
+            "productId": "sugar",
+            "outcome": "wrongQty",
+            "want": 500,
+            "got": 2000,
+            "silent": true
+          }
+        ],
+        "extras": []
+      }
+    ]
+  }
+}

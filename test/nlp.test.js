@@ -34,6 +34,14 @@ test('speech-to-text spellings of Hindi numbers', () => {
   assert.deepEqual(items('baarah ande'), [['ande', 12, null]]);
 });
 
+test('fast speech: quantity after each item, brand + local word, product names with unit letters', () => {
+  assert.deepEqual(items('sakkare ondu kilo uppu ondu packet haalu eradu litre'), [['sakkare', 1, 'kg'], ['uppu', 1, 'pack'], ['haalu', 2, 'l']]);
+  assert.deepEqual(items('basmati chaawal paanch kilo aur arhar dal do kilo'), [['basmati chaawal', 5, 'kg'], ['arhar dal', 2, 'kg']]);
+  assert.deepEqual(items('naalku parle g biscuit'), [['parle g biscuit', 4, null]]);
+  assert.deepEqual(items('amul butter ek aur colgate do'), [['amul butter', 1, null], ['colgate', 2, null]]);
+  assert.deepEqual(items('hello bhaiya two packet colgate'), [['colgate', 2, 'pack']]);
+});
+
 test('Marathi and Tamil numbers', () => {
   assert.deepEqual(items('don kilo kanda'), [['kanda', 2, 'kg']]);
   assert.deepEqual(items('rendu kilo arisi'), [['arisi', 2, 'kg']]);

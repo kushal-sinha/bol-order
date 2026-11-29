@@ -1,21 +1,38 @@
 import express from 'express';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Store } from './core/store.js';
+import { Store, freshState } from './core/store.js';
 import { BolEngine } from './core/engine.js';
 import { SearchService } from './search/service.js';
 import { Gemini } from './ai/gemini.js';
 import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
+import { PaymentService, renderPayPage } from './payments/service.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl = process.env.OPENSEARCH_URL, gemini } = {}) {
+/** Small per-IP rate limit for the endpoints that call Gemini (protects the cloud credit). */
+function rateLimit({ perMinute = 30 } = {}) {
+  const hits = new Map();
+  return (req, res, next) => {
+    const key = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress;
+    const now = Date.now();
+    const list = (hits.get(key) || []).filter((t) => now - t < 60_000);
+    if (list.length >= perMinute) return res.status(429).json({ error: 'Too many requests, try again in a minute' });
+    list.push(now);
+    hits.set(key, list);
+    next();
+  };
+}
+
+export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl = process.env.OPENSEARCH_URL, gemini, paymentsEnv } = {}) {
   const store = new Store(dataDir);
   const search = new SearchService({ url: opensearchUrl });
   await search.setCatalogue(store.state.products);
   search.startConnecting();
-  const ai = gemini ?? new Gemini({ apiKey: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || undefined });
-  const engine = new BolEngine({ store, search, ai });
+  const ai = gemini ?? (await new Gemini().init());
+  const payments = new PaymentService({ store, env: paymentsEnv || process.env });
+  const engine = new BolEngine({ store, search, ai, payments });
 
   // Shop identity: environment overrides the saved/sample values. Older saved data used a
   // made-up ID that turned out to belong to a real person, so it is replaced on load.
@@ -30,6 +47,20 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
 
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', true);
+
+  // Webhooks need the exact raw bytes to verify the HMAC signature, so this route is
+  // registered before the JSON body parser.
+  app.post('/api/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), (req, res) => {
+    const result = payments.handleWebhook(req.body, req.headers, {
+      findOrder: (id) => engine.order(id),
+      onPaid: (order, info) => engine.paidByWebhook(order, info),
+      onFailed: (order, info) => engine.paymentFailed(order, info),
+    });
+    store.save();
+    res.status(result.status).json(result.body);
+  });
+
   app.use(express.json({ limit: '12mb' }));
 
   const wrap = (fn) => async (req, res) => {
@@ -38,6 +69,17 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     } catch (e) {
       res.status(e.status || 400).json({ error: String(e.message || e) });
     }
+  };
+
+  const aiStatus = () => {
+    const st = ai.status ? ai.status() : { gemini: Boolean(ai.enabled), model: ai.model || null };
+    return {
+      ...st,
+      detail: st.gemini
+        ? `Gemini ${st.model} via ${st.backend === 'vertex' ? `Vertex AI (${st.location})` : 'API key'}`
+        : 'Gemini not configured: using the built-in Hinglish parser',
+      lastError: st.lastError || engine.lastAiError || null,
+    };
   };
 
   const publicState = () => {
@@ -49,14 +91,11 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
       orders: s.orders,
       thread: s.thread,
       inbox: s.inbox,
-      status: {
-        search: search.status,
-        ai: { gemini: ai.enabled, model: ai.enabled ? ai.model : null, detail: ai.enabled ? `Gemini ${ai.model}` : 'Gemini key not set: using the built-in Hinglish parser', lastError: engine.lastAiError || null },
-      },
+      status: { search: search.status, ai: aiStatus(), payments: payments.status() },
     };
   };
 
-  app.get('/api/health', (req, res) => res.json({ ok: true, search: search.status.engine }));
+  app.get('/api/health', (req, res) => res.json({ ok: true, search: search.status.engine, gemini: ai.enabled ? (ai.backend || 'on') : 'off', payments: payments.provider }));
   app.get('/api/state', wrap(() => publicState()));
 
   app.post('/api/customer/message', wrap(async (req) => {
@@ -66,7 +105,14 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   }));
   app.post('/api/customer/unclear', wrap(() => { engine.customerUnclear(); return publicState(); }));
 
-  app.post('/api/customer/transcribe', wrap(async (req) => {
+  app.post('/api/customer/voice-note', rateLimit(), wrap(async (req) => {
+    const { audio, mimeType } = req.body || {};
+    if (!audio || !mimeType) throw new Error('audio and mimeType are required');
+    const heard = await engine.customerVoiceNote(audio, mimeType);
+    return { heard, state: publicState() };
+  }));
+
+  app.post('/api/customer/transcribe', rateLimit(), wrap(async (req) => {
     if (!ai.enabled) { const e = new Error('Gemini key not set'); e.status = 501; throw e; }
     const { audio, mimeType } = req.body || {};
     if (!audio || !mimeType) throw new Error('audio and mimeType are required');
@@ -77,8 +123,61 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     const { notes, changes } = await engine.ownerEdit(req.params.id, req.body?.text);
     return { notes, changes, state: publicState() };
   }));
-  app.post('/api/orders/:id/confirm', wrap(async (req) => { await engine.confirmOrder(req.params.id); return publicState(); }));
+  app.post('/api/orders/:id/confirm', wrap(async (req) => { await engine.confirmOrder(req.params.id, req); return publicState(); }));
   app.post('/api/orders/:id/paid', wrap((req) => { engine.markPaid(req.params.id); return publicState(); }));
+
+  // ---- hosted payment page (test gateway) ----
+  const linkOr404 = (id) => {
+    const link = store.state.paymentLinks?.[id];
+    if (!link) throw Object.assign(new Error('Payment link not found'), { status: 404 });
+    return link;
+  };
+  app.get('/pay/:id', async (req, res) => {
+    try {
+      const link = linkOr404(req.params.id);
+      const order = engine.order(link.orderId);
+      if (!order) throw Object.assign(new Error('Order not found'), { status: 404 });
+      res.type('html').send(await renderPayPage({ link, order, shop: store.state.shop, provider: payments.provider }));
+    } catch (e) { res.status(e.status || 400).type('text').send(e.message); }
+  });
+  app.get('/pay/:id/status', wrap((req) => ({ status: linkOr404(req.params.id).status })));
+  app.post('/pay/:id/complete', wrap(async (req) => payments.sandboxComplete(req.params.id, req.body?.outcome === 'failed' ? 'failed' : 'paid')));
+
+  // ---- evaluation: run one utterance through a throwaway copy of the full pipeline ----
+  // (fresh in-memory shop, same catalogue, search and Gemini), so results are comparable
+  // and the live demo state is never touched.
+  const evalRun = async ({ text, segs = null, by = null, useAi = true }) => {
+    const tmp = { state: freshState(), save() {} };
+    const e = new BolEngine({ store: tmp, search, ai: useAi ? ai : null });
+    await e.customerSays(text, { source: 'voice', segs, by });
+    const order = tmp.state.orders[0];
+    return {
+      parsedBy: order?.parsedBy || (segs ? by : 'rules'),
+      lines: (order?.lines || []).map((l) => ({ productId: l.productId, amount: l.amount, baseUnit: l.baseUnit, status: l.status, said: l.said, flags: l.flags.map((f) => f.code) })),
+      pending: (order?.pending || []).map((q) => q.type),
+      reply: tmp.state.thread.filter((m) => m.from === 'shop').map((m) => m.text).join(' | '),
+    };
+  };
+  app.post('/api/eval/text', rateLimit({ perMinute: 400 }), wrap(async (req) => {
+    const text = String(req.body?.text || '');
+    const started = Date.now();
+    const out = await evalRun({ text, useAi: req.body?.useGemini !== false });
+    return { ...out, ms: Date.now() - started, model: ai.enabled ? ai.model : null };
+  }));
+  app.post('/api/eval/voice-note', rateLimit({ perMinute: 200 }), wrap(async (req) => {
+    if (!ai.enabled) throw Object.assign(new Error('Gemini is not configured'), { status: 501 });
+    const { audio, mimeType } = req.body || {};
+    if (!audio || !mimeType) throw new Error('audio and mimeType are required');
+    const started = Date.now();
+    const r = await ai.voiceNote(audio, mimeType);
+    const out = r.clear && r.transcript ? await evalRun({ text: r.transcript, segs: r.segs, by: 'gemini-audio' }) : { lines: [], pending: [], reply: 'unclear' };
+    return { transcript: r.transcript, clear: r.clear, ...out, ms: Date.now() - started, model: ai.model };
+  }));
+  app.get('/api/eval/results', (req, res) => {
+    const file = path.join(ROOT, 'eval', 'results', 'latest.json');
+    if (!fs.existsSync(file)) return res.status(404).json({ error: 'No evaluation has been run yet' });
+    res.type('json').send(fs.readFileSync(file, 'utf8'));
+  });
 
   app.get('/api/search', wrap(async (req) => {
     const { engine: used, hits } = await search.search(String(req.query.q || ''), { limit: 8 });
@@ -102,11 +201,11 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
   app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
-  return { app, engine, search, store };
+  return { app, engine, search, store, payments, ai, evalRun };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.env.PORT) || 3000;
-  const { app } = await createApp();
-  app.listen(port, '0.0.0.0', () => console.log(`Bol Order running on http://localhost:${port}`));
+  const { app, ai, payments } = await createApp();
+  app.listen(port, '0.0.0.0', () => console.log(`Bol Order running on http://localhost:${port} · Gemini: ${ai.backend || 'off'} · payments: ${payments.provider}`));
 }

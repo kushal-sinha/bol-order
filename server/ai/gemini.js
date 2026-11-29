@@ -1,55 +1,139 @@
-// Optional Gemini integration. With GEMINI_API_KEY set, Gemini extracts items from
-// messy speech and can transcribe recorded audio. Without a key, the rule-based
-// Hinglish parser does the work and the UI shows "Gemini key not set".
+// Gemini integration, two ways to authenticate:
+//   1. Vertex AI with Application Default Credentials. On Cloud Run the service
+//      account token comes from the metadata server, so no API key exists anywhere.
+//   2. Gemini API key (GEMINI_API_KEY), for local development.
+// If neither is available, Gemini is off and the rule-based Hinglish parser is used.
+// Gemini only *understands* speech. Matching, pack planning and prices stay in code.
 import { UNIT_WORDS } from '../nlp/lexicon.js';
 import { canon } from '../nlp/normalize.js';
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const METADATA = 'http://metadata.google.internal/computeMetadata/v1';
 
-const EXTRACT_PROMPT = `You read grocery orders spoken to an Indian kirana shop in Hindi, Hinglish, English, Marathi or Tamil.
-Return JSON only: {"items":[{"item":"<product words as spoken, Latin script>","quantity":<number or null>,"unit":"kg|g|l|ml|pack|pc|dozen|null"}]}.
-Rules: keep the customer's own product words (e.g. "sun oil", "aata", "ande"); do not invent brands; "aadha"=0.5, "dedh"=1.5, "paav"=0.25, "darjan"=dozen;
-ignore greetings and filler like "bhaiya", "bhej do". If nothing is being ordered, return {"items":[]}.
+const ITEM_RULES = `Rules: keep the customer's own product words in Latin script (e.g. "sun oil", "aata", "ande", "akki"); do not invent brands or products;
+numbers can be digits or words in Hindi, English, Kannada, Tamil or Marathi (ek, do, teen, chhah, ondu, eradu, rendu...);
+"aadha"=0.5, "dedh"=1.5, "dhai"=2.5, "paav"=0.25, "darjan"/"dozen"=dozen; unit is one of kg|g|l|ml|pack|pc|dozen or null;
+ignore greetings and filler like "bhaiya", "anna", "bhej do", "kodi". A change like "ande 12 kar do" is still an item with quantity 12.
+If nothing is being ordered (small talk), return "items": [].`;
+
+const EXTRACT_PROMPT = `You read grocery orders sent to an Indian kirana shop, spoken in Hindi, Hinglish, English, Kannada, Tamil or Marathi, often mixed in one sentence.
+Return JSON only: {"items":[{"item":"<product words>","quantity":<number or null>,"unit":"kg|g|l|ml|pack|pc|dozen|null"}]}.
+${ITEM_RULES}
 Order: `;
 
+const VOICE_PROMPT = `This is a WhatsApp voice note sent to an Indian kirana shop. It may be noisy, fast, and mix Hindi, English, Kannada, Tamil or Marathi.
+Return JSON only: {"transcript":"<what was said, Hindi/Kannada words written in Latin script>","clear":true|false,"items":[{"item":"<product words>","quantity":<number or null>,"unit":"kg|g|l|ml|pack|pc|dozen|null"}]}.
+Set "clear": false only if the audio is mostly noise or no words can be made out.
+${ITEM_RULES}`;
+
 export class Gemini {
-  constructor({ apiKey, model = 'gemini-2.5-flash', timeoutMs = 8000 } = {}) {
+  constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    location = process.env.GEMINI_LOCATION || 'global', project = process.env.GOOGLE_CLOUD_PROJECT,
+    useVertex = process.env.GEMINI_VERTEX, timeoutMs = 15000 } = {}) {
     this.apiKey = apiKey || '';
     this.model = model;
+    this.location = location;
+    this.project = project || '';
     this.timeoutMs = timeoutMs;
+    // Vertex is used when explicitly enabled, or automatically when running on Cloud Run.
+    this.vertexWanted = useVertex === 'true' || (useVertex !== 'false' && Boolean(process.env.K_SERVICE));
+    this.vertexReady = false;
+    this.lastError = null;
+    this.stats = { calls: 0, ok: 0, failed: 0 };
   }
 
-  get enabled() { return Boolean(this.apiKey); }
+  /** Call once at startup; detects Vertex credentials without blocking the app. */
+  async init() {
+    if (!this.vertexWanted) return this;
+    try {
+      if (!this.project) this.project = await this.metadata('project/project-id');
+      await this.accessToken();
+      this.vertexReady = true;
+    } catch (e) {
+      this.lastError = `Vertex AI not available: ${e.message}`;
+    }
+    return this;
+  }
+
+  get enabled() { return this.vertexReady || Boolean(this.apiKey); }
+  get backend() { return this.vertexReady ? 'vertex' : this.apiKey ? 'api-key' : 'off'; }
+
+  async metadata(path) {
+    const res = await fetch(`${METADATA}/${path}`, { headers: { 'Metadata-Flavor': 'Google' }, signal: AbortSignal.timeout(2000) });
+    if (!res.ok) throw new Error(`metadata ${res.status}`);
+    return res.text();
+  }
+
+  async accessToken() {
+    if (this.token && this.token.expires > Date.now() + 60_000) return this.token.value;
+    const json = JSON.parse(await this.metadata('instance/service-accounts/default/token'));
+    this.token = { value: json.access_token, expires: Date.now() + json.expires_in * 1000 };
+    return this.token.value;
+  }
+
+  endpoint() {
+    if (this.vertexReady) {
+      const host = this.location === 'global' ? 'aiplatform.googleapis.com' : `${this.location}-aiplatform.googleapis.com`;
+      return `https://${host}/v1/projects/${this.project}/locations/${this.location}/publishers/google/models/${encodeURIComponent(this.model)}:generateContent`;
+    }
+    return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
+  }
 
   async call(parts) {
-    const res = await fetch(`${ENDPOINT}/${encodeURIComponent(this.model)}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json' } }),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
-    if (!res.ok) throw new Error(`Gemini ${res.status}`);
-    const data = await res.json();
-    const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
-    return JSON.parse(text);
+    this.stats.calls += 1;
+    const headers = { 'content-type': 'application/json' };
+    if (this.vertexReady) headers.authorization = `Bearer ${await this.accessToken()}`;
+    else headers['x-goog-api-key'] = this.apiKey;
+    try {
+      const res = await fetch(this.endpoint(), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+        }),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 160)}`);
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
+      const out = JSON.parse(text.replace(/^```json\s*|```$/g, ''));
+      this.stats.ok += 1;
+      this.lastError = null;
+      return out;
+    } catch (e) {
+      this.stats.failed += 1;
+      this.lastError = String(e.message || e);
+      throw e;
+    }
   }
 
-  async extract(text) {
-    const out = await this.call([{ text: EXTRACT_PROMPT + text }]);
-    return (out.items || [])
+  static toSegments(items) {
+    return (items || [])
       .filter((i) => i && i.item)
       .map((i) => {
-        const u = i.unit ? UNIT_WORDS.get(canon(i.unit)) || null : null;
+        const u = i.unit && i.unit !== 'null' ? UNIT_WORDS.get(canon(i.unit)) || null : null;
         const qty = typeof i.quantity === 'number' && i.quantity > 0 ? i.quantity : null;
         return { item: String(i.item).toLowerCase(), qty, unit: u, qtyExplicit: qty !== null };
       });
   }
 
+  async extract(text) {
+    const out = await this.call([{ text: EXTRACT_PROMPT + text }]);
+    return Gemini.toSegments(out.items);
+  }
+
+  /** One multimodal call: noisy voice note in, transcript + items out. */
+  async voiceNote(base64Audio, mimeType) {
+    const out = await this.call([{ inlineData: { mimeType, data: base64Audio } }, { text: VOICE_PROMPT }]);
+    return { transcript: String(out.transcript || '').trim(), clear: out.clear !== false, segs: Gemini.toSegments(out.items) };
+  }
+
   async transcribe(base64Audio, mimeType) {
-    const out = await this.call([
-      { inline_data: { mime_type: mimeType, data: base64Audio } },
-      { text: 'Transcribe this grocery order exactly as spoken. Write Hindi words in Latin script (Hinglish). Return JSON {"transcript":"...","clear":true|false}. Set clear=false if the audio is mostly noise.' },
-    ]);
-    return { transcript: String(out.transcript || '').trim(), clear: out.clear !== false };
+    const r = await this.voiceNote(base64Audio, mimeType);
+    return { transcript: r.transcript, clear: r.clear };
+  }
+
+  status() {
+    return { gemini: this.enabled, backend: this.backend, model: this.enabled ? this.model : null, location: this.vertexReady ? this.location : null, lastError: this.lastError, stats: this.stats };
   }
 }
