@@ -1,20 +1,20 @@
 {
   "summary": {
     "mode": "gemini-text",
-    "at": "2026-11-29T12:24:06.308Z",
+    "at": "2026-11-29T12:49:40.061Z",
     "engine": "Gemini on Vertex AI (text transcripts)",
     "model": "gemini-3-flash-preview",
-    "avgLatencyMs": 3965,
+    "avgLatencyMs": 3302,
     "errors": 0,
-    "understoodByGemini": 173,
+    "understoodByGemini": 174,
     "cases": 175,
     "goldItems": 438,
-    "autoMatchRate": 98.2,
+    "autoMatchRate": 98.4,
     "target": 90,
     "meetsTarget": true,
     "outcomes": {
-      "auto": 430,
-      "asked": 6,
+      "auto": 431,
+      "asked": 5,
       "wrongQty": 2,
       "missed": 0,
       "extra": 0
@@ -115,8 +115,8 @@
       "code-switched": {
         "cases": 100,
         "items": 255,
-        "auto": 252,
-        "autoRate": 98.8
+        "auto": 253,
+        "autoRate": 99.2
       }
     },
     "failures": [
@@ -151,21 +151,6 @@
         "extras": []
       },
       {
-        "id": "gen-095",
-        "kind": "code-switched",
-        "text": "bhaiya please two kilo dudh and acha hesaru bele 500 gram bhej dena",
-        "items": [
-          {
-            "productId": "moong-dal",
-            "outcome": "asked",
-            "want": 500,
-            "got": 500,
-            "silent": false
-          }
-        ],
-        "extras": []
-      },
-      {
         "id": "gen-107",
         "kind": "rapid",
         "text": "uncle aadha litre son oil ghar pe bhej do",
@@ -176,6 +161,21 @@
             "want": 1000,
             "got": 1000,
             "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-110",
+        "kind": "rapid",
+        "text": "three paket parle g do tata chai one salt panch ltr sun oil de do bhaiya",
+        "items": [
+          {
+            "productId": "tata-tea",
+            "outcome": "wrongQty",
+            "want": 500,
+            "got": 250,
+            "silent": true
           }
         ],
         "extras": []
@@ -219,21 +219,6 @@
             "productId": "tata-salt",
             "outcome": "wrongQty",
             "want": 2000,
-            "got": 1000,
-            "silent": true
-          }
-        ],
-        "extras": []
-      },
-      {
-        "id": "gen-146",
-        "kind": "rapid",
-        "text": "bhaiya ek order hai naalku surf excel 500 gram hesaru bele umm 1 namak de do bhaiya",
-        "items": [
-          {
-            "productId": "moong-dal",
-            "outcome": "wrongQty",
-            "want": 500,
             "got": 1000,
             "silent": true
           }
@@ -3454,7 +3439,7 @@
         },
         {
           "productId": "moong-dal",
-          "outcome": "asked",
+          "outcome": "auto",
           "want": 500,
           "got": 500,
           "silent": false
@@ -3884,10 +3869,10 @@
         },
         {
           "productId": "tata-tea",
-          "outcome": "auto",
+          "outcome": "wrongQty",
           "want": 500,
-          "got": 500,
-          "silent": false
+          "got": 250,
+          "silent": true
         },
         {
           "productId": "tata-salt",
@@ -4288,7 +4273,7 @@
       ],
       "extras": [],
       "model": "gemini-3-flash-preview",
-      "parsedBy": "rules"
+      "parsedBy": "gemini"
     },
     {
       "id": "gen-124",
@@ -4951,10 +4936,10 @@
         },
         {
           "productId": "moong-dal",
-          "outcome": "wrongQty",
+          "outcome": "auto",
           "want": 500,
-          "got": 1000,
-          "silent": true
+          "got": 500,
+          "silent": false
         },
         {
           "productId": "tata-salt",

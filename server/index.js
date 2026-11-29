@@ -171,7 +171,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     if (!audio || !mimeType) throw new Error('audio and mimeType are required');
     const started = Date.now();
     const r = await ai.voiceNote(audio, mimeType, engine.vocabulary());
-    const out = r.clear && r.transcript ? await evalRun({ text: r.transcript, segs: r.segs, by: 'gemini-audio' }) : { lines: [], pending: [], reply: 'unclear' };
+    const out = r.clear && r.transcript ? await evalRun({ text: r.transcript, segs: r.segs, by: 'gemini-audio' }) : { parsedBy: 'gemini-audio', lines: [], pending: [], reply: 'unclear' };
     return { transcript: r.transcript, clear: r.clear, ...out, ms: Date.now() - started, model: ai.model };
   }));
   app.get('/api/eval/results', (req, res) => {

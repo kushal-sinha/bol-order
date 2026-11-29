@@ -121,7 +121,9 @@ export class Gemini {
       }
       const data = await res.json();
       const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
-      const out = JSON.parse(text.replace(/^```json\s*|```$/g, ''));
+      let out = JSON.parse(text.replace(/^```json\s*|```$/g, ''));
+      // Gemini sometimes wraps the object in a one-element array: [{...}].
+      if (Array.isArray(out)) out = out.find((o) => o && typeof o === 'object' && !Array.isArray(o)) || {};
       this.stats.ok += 1;
       this.lastError = null;
       return out;
@@ -147,9 +149,11 @@ export class Gemini {
     return Gemini.toSegments(out.items);
   }
 
-  /** One multimodal call: noisy voice note in, transcript + items out. */
-  async voiceNote(base64Audio, mimeType, vocab) {
-    const out = await this.call([{ inlineData: { mimeType, data: base64Audio } }, { text: VOICE_PROMPT + vocabularyHint(vocab) }]);
+  /** One multimodal call: noisy voice note in, transcript + items out.
+   *  No shop vocabulary here: with audio it pulled Gemini toward listed words it did not hear
+   *  ("akki" became "shakkar"). The catalogue matcher handles spelling after transcription. */
+  async voiceNote(base64Audio, mimeType) {
+    const out = await this.call([{ inlineData: { mimeType, data: base64Audio } }, { text: VOICE_PROMPT }]);
     return { transcript: String(out.transcript || '').trim(), clear: out.clear !== false, segs: Gemini.toSegments(out.items) };
   }
 

@@ -240,20 +240,20 @@
   },
   "gemini-text": {
     "mode": "gemini-text",
-    "at": "2026-11-29T12:24:06.308Z",
+    "at": "2026-11-29T12:49:40.061Z",
     "engine": "Gemini on Vertex AI (text transcripts)",
     "model": "gemini-3-flash-preview",
-    "avgLatencyMs": 3965,
+    "avgLatencyMs": 3302,
     "errors": 0,
-    "understoodByGemini": 173,
+    "understoodByGemini": 174,
     "cases": 175,
     "goldItems": 438,
-    "autoMatchRate": 98.2,
+    "autoMatchRate": 98.4,
     "target": 90,
     "meetsTarget": true,
     "outcomes": {
-      "auto": 430,
-      "asked": 6,
+      "auto": 431,
+      "asked": 5,
       "wrongQty": 2,
       "missed": 0,
       "extra": 0
@@ -354,8 +354,8 @@
       "code-switched": {
         "cases": 100,
         "items": 255,
-        "auto": 252,
-        "autoRate": 98.8
+        "auto": 253,
+        "autoRate": 99.2
       }
     },
     "failures": [
@@ -390,21 +390,6 @@
         "extras": []
       },
       {
-        "id": "gen-095",
-        "kind": "code-switched",
-        "text": "bhaiya please two kilo dudh and acha hesaru bele 500 gram bhej dena",
-        "items": [
-          {
-            "productId": "moong-dal",
-            "outcome": "asked",
-            "want": 500,
-            "got": 500,
-            "silent": false
-          }
-        ],
-        "extras": []
-      },
-      {
         "id": "gen-107",
         "kind": "rapid",
         "text": "uncle aadha litre son oil ghar pe bhej do",
@@ -415,6 +400,21 @@
             "want": 1000,
             "got": 1000,
             "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-110",
+        "kind": "rapid",
+        "text": "three paket parle g do tata chai one salt panch ltr sun oil de do bhaiya",
+        "items": [
+          {
+            "productId": "tata-tea",
+            "outcome": "wrongQty",
+            "want": 500,
+            "got": 250,
+            "silent": true
           }
         ],
         "extras": []
@@ -463,27 +463,12 @@
           }
         ],
         "extras": []
-      },
-      {
-        "id": "gen-146",
-        "kind": "rapid",
-        "text": "bhaiya ek order hai naalku surf excel 500 gram hesaru bele umm 1 namak de do bhaiya",
-        "items": [
-          {
-            "productId": "moong-dal",
-            "outcome": "wrongQty",
-            "want": 500,
-            "got": 1000,
-            "silent": true
-          }
-        ],
-        "extras": []
       }
     ]
   },
   "gemini-audio": {
     "mode": "gemini-audio",
-    "at": "2026-11-29T12:28:28.867Z",
+    "at": "2026-11-29T12:47:47.028Z",
     "engine": "Gemini on Vertex AI (noisy audio voice notes, OGG/Opus like WhatsApp)",
     "audio": {
       "format": "OGG/Opus 16 kHz mono (WhatsApp voice note format)",
@@ -513,23 +498,23 @@
       }
     },
     "model": "gemini-3-flash-preview",
-    "avgLatencyMs": 4464,
-    "errors": 3,
-    "understoodByGemini": 57,
+    "avgLatencyMs": 4373,
+    "errors": 2,
+    "understoodByGemini": 58,
     "cases": 60,
     "goldItems": 139,
-    "autoMatchRate": 79.9,
+    "autoMatchRate": 76.3,
     "target": 90,
     "meetsTarget": false,
     "outcomes": {
-      "auto": 111,
+      "auto": 106,
       "asked": 4,
-      "wrongQty": 8,
-      "missed": 16,
-      "extra": 6
+      "wrongQty": 9,
+      "missed": 20,
+      "extra": 3
     },
-    "silentErrors": 12,
-    "silentErrorRate": 9.3,
+    "silentErrors": 10,
+    "silentErrorRate": 8.2,
     "byKind": {
       "reference": {
         "cases": 1,
@@ -564,8 +549,8 @@
       "rapid": {
         "cases": 16,
         "items": 42,
-        "auto": 34,
-        "autoRate": 81
+        "auto": 31,
+        "autoRate": 73.8
       },
       "tamil-mix": {
         "cases": 1,
@@ -594,8 +579,8 @@
       "filler": {
         "cases": 1,
         "items": 2,
-        "auto": 2,
-        "autoRate": 100
+        "auto": 1,
+        "autoRate": 50
       },
       "english": {
         "cases": 1,
@@ -618,8 +603,8 @@
       "code-switched": {
         "cases": 24,
         "items": 59,
-        "auto": 43,
-        "autoRate": 72.9
+        "auto": 42,
+        "autoRate": 71.2
       }
     },
     "failures": [
@@ -659,14 +644,12 @@
         "id": "hw-06",
         "kind": "fractions",
         "text": "dedh kilo chini aur paav kilo pyaz",
-        "transcript": "Dedh kilo chini aur paav kilo payaz",
+        "transcript": "Dedh kilo cheeni aur paav kilo payas",
         "items": [
           {
             "productId": "onion",
-            "outcome": "asked",
-            "want": 250,
-            "got": 250,
-            "silent": false
+            "outcome": "missed",
+            "want": 250
           }
         ],
         "extras": []
@@ -675,15 +658,17 @@
         "id": "hw-12",
         "kind": "filler",
         "text": "haan bhaiya umm do packet doodh matlab amul wala aur ek bread",
-        "transcript": "nanage yaradu packet doodh mattu amul butter mattu ondu bread",
-        "items": [],
-        "extras": [
+        "transcript": "nandini aradha packet doodh matthe amul wala aur ek bread",
+        "items": [
           {
-            "productId": "amul-butter",
-            "got": 100,
-            "silent": true
+            "productId": "amul-taaza",
+            "outcome": "wrongQty",
+            "want": 1000,
+            "got": 500,
+            "silent": false
           }
-        ]
+        ],
+        "extras": []
       },
       {
         "id": "hw-16",
@@ -702,24 +687,10 @@
         "extras": []
       },
       {
-        "id": "hw-22",
-        "kind": "small-talk",
-        "text": "bhaiya dukaan khuli hai kya abhi",
-        "transcript": "bhaiya do kilo cheeni bhej do abhi",
-        "items": [],
-        "extras": [
-          {
-            "productId": "sugar",
-            "got": 2000,
-            "silent": true
-          }
-        ]
-      },
-      {
         "id": "gen-001",
         "kind": "code-switched",
         "text": "bhaiya ek order hai akki 500 gram, 10 kilo aata bhej dena",
-        "transcript": "bhaiya ek order hai adrak 500 gram, 10 kilo aata bhej dena",
+        "transcript": "bhaiya ek order hai horlicks 500 gram, 10 kilo aata bhej dena",
         "items": [
           {
             "productId": "india-gate-rice",
@@ -733,7 +704,7 @@
         "id": "gen-002",
         "kind": "code-switched",
         "text": "anna ek surf, 2 paket gehun ka aata chahiye",
-        "transcript": "Anna ek se do packet gehun ka aata chahiye",
+        "transcript": "Anna, ek se do packet gehun ka aata chahiye",
         "items": [
           {
             "productId": "surf-excel",
@@ -761,7 +732,7 @@
         "id": "gen-004",
         "kind": "rapid",
         "text": "anna aadha kilo tomato ek parle umm eggs 2 dozen bhej dena",
-        "transcript": "Anna aadha kilo tamatar ek paav rai aur eggs two dozen bhej dena",
+        "transcript": "Anna aadha kilo tamatar ek pao lehsun eggs 2 dozen bhej dena",
         "items": [
           {
             "productId": "parle-g",
@@ -769,19 +740,13 @@
             "want": 100
           }
         ],
-        "extras": [
-          {
-            "productId": "tata-tea",
-            "got": 250,
-            "silent": false
-          }
-        ]
+        "extras": []
       },
       {
         "id": "gen-005",
         "kind": "code-switched",
         "text": "bhaiya gehun ka aata aidu kilo aur phir aadha litre milk and aidu kilo batata ghar pe bhej do",
-        "transcript": "bhaiya humkar aata do kilo aur phir aadha litre milk and ek kilo batata ghar pe bhej do",
+        "transcript": "bhaiya ge hunkaar aata do kilo aur phir aadha litre milk and ek kilo batata ghar pe bhej do",
         "items": [
           {
             "productId": "aashirvaad-atta",
@@ -804,6 +769,7 @@
         "id": "gen-006",
         "kind": "rapid",
         "text": "hello bhaiya surf excel ondu bhej do",
+        "transcript": "Hello bhaiya sirf ek cell aur doodh bhej do",
         "items": [
           {
             "productId": "surf-excel",
@@ -811,7 +777,18 @@
             "want": 1000
           }
         ],
-        "extras": []
+        "extras": [
+          {
+            "productId": "fortune-sunflower",
+            "got": 1000,
+            "silent": false
+          },
+          {
+            "productId": "amul-taaza",
+            "got": 500,
+            "silent": true
+          }
+        ]
       },
       {
         "id": "gen-008",
@@ -834,24 +811,10 @@
         ]
       },
       {
-        "id": "gen-014",
-        "kind": "rapid",
-        "text": "naalku butter de do bhaiya",
-        "transcript": "naalku butter-u dhoodh-u bhaiya",
-        "items": [],
-        "extras": [
-          {
-            "productId": "amul-taaza",
-            "got": 500,
-            "silent": true
-          }
-        ]
-      },
-      {
         "id": "gen-015",
         "kind": "code-switched",
         "text": "bhaiya please rendu colgate, paav kilo chaawal bhej dijiye jaldi",
-        "transcript": "bhaiya please rindu ko lage paav kilo chawal bhej dijiye jaldi",
+        "transcript": "bhaiya please rin do kilo lage, paav kilo chawal bhej dijiye jaldi",
         "items": [
           {
             "productId": "colgate",
@@ -865,7 +828,7 @@
         "id": "gen-016",
         "kind": "rapid",
         "text": "cheeni derh kilo two pack colgate chahiye",
-        "transcript": "chini do kilo two pack colgate chahiye",
+        "transcript": "chini do kilo do pack colgate chahiye",
         "items": [
           {
             "productId": "sugar",
@@ -881,11 +844,28 @@
         "id": "gen-020",
         "kind": "code-switched",
         "text": "hello bhaiya surf rendu bhej dijiye jaldi",
+        "transcript": "Hello bhaiya surf rindu bhej dijiye jaldi",
         "items": [
           {
             "productId": "surf-excel",
+            "outcome": "wrongQty",
+            "want": 2000,
+            "got": 1000,
+            "silent": true
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-021",
+        "kind": "code-switched",
+        "text": "bhaiya ek order hai sarso ka tel ek kg, 1 colgate bhej dijiye jaldi",
+        "transcript": "bhaiya ek poha aur sarso ka tel ek kg one ko lage bhej dijiye jaldi",
+        "items": [
+          {
+            "productId": "colgate",
             "outcome": "missed",
-            "want": 2000
+            "want": 100
           }
         ],
         "extras": []
@@ -894,7 +874,7 @@
         "id": "gen-023",
         "kind": "rapid",
         "text": "bhaiya ek order hai akki aidu keji 2 kg sunflower tel hesaru bele 3 kg de do bhaiya",
-        "transcript": "bhaiya ek order hai aapki ek do kg sunflower tel hai Swaroop Bele teen kg de do bhaiya",
+        "transcript": "bhaiya ek order hai ek duki g 2 kilograms sunflower tel hai saru bele 3 kilograms didu bhaiya",
         "items": [
           {
             "productId": "india-gate-rice",
@@ -903,23 +883,35 @@
           },
           {
             "productId": "moong-dal",
-            "outcome": "missed",
-            "want": 3000
-          }
-        ],
-        "extras": [
-          {
-            "productId": "toor-dal",
+            "outcome": "asked",
+            "want": 3000,
             "got": 3000,
             "silent": false
           }
-        ]
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-025",
+        "kind": "code-switched",
+        "text": "anna swalpa sunflower tel two pack aur phir dedh kilo cheeni aur pav kilo mung dal, aadha kilo tamatar",
+        "transcript": "Annaswal sunflower tel 2 pack aur phir dedh kilo cheeni aur paav kilo moong dal, aadha kilo tamatar",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 2000,
+            "got": 2000,
+            "silent": false
+          }
+        ],
+        "extras": []
       },
       {
         "id": "gen-027",
         "kind": "code-switched",
         "text": "anna swalpa do tata namak aur umm akki pav kilo, naalku surf exel, mung dal dedh kilo bhej dena",
-        "transcript": "Anna swalpa Tata Namak aur Amrut ki paav kilo, naalku Surf Excel, Mangal der kilo bhej dena",
+        "transcript": "Annaswalbadu Tata namak aur amrakthi paav kilo, nalku surf excel, mangal der kilo bhej dena",
         "items": [
           {
             "productId": "tata-salt",
@@ -947,7 +939,7 @@
         "id": "gen-028",
         "kind": "rapid",
         "text": "anna swalpa rendu packet colgate acha derh kilo sakkare rendu ltr haalu aadha kilo rice de do bhaiya",
-        "transcript": "Anna swalpa rendu packet Colgate acha do kilo sakkare rendu ltr haalu adha kilo rice idu bhaiya",
+        "transcript": "Anna swalpa rendu packet Colgate acha do kilo sakkare rendu ltr haalu aadha kilo rice didu bhaiya",
         "items": [
           {
             "productId": "sugar",
@@ -955,22 +947,6 @@
             "want": 1500,
             "got": 2000,
             "silent": true
-          }
-        ],
-        "extras": []
-      },
-      {
-        "id": "gen-029",
-        "kind": "code-switched",
-        "text": "anna tea powder ondu aur phir aadha kilo eerulli",
-        "transcript": "annati powder ondu aur pher aadha kilo irulli",
-        "items": [
-          {
-            "productId": "tata-tea",
-            "outcome": "asked",
-            "want": 250,
-            "got": 250,
-            "silent": false
           }
         ],
         "extras": []
@@ -1021,14 +997,26 @@
         "id": "gen-035",
         "kind": "rapid",
         "text": "uncle teen keji sugar pav kilo moong dal mooru paket makhan rendu paket kachi ghani ghar pe bhej do",
-        "transcript": "Uncle teen kg sugar pav kilo moong dal moru packet makkhan rendu packet kachi dhani ghar pe bhej do",
         "items": [
           {
+            "productId": "sugar",
+            "outcome": "missed",
+            "want": 3000
+          },
+          {
+            "productId": "moong-dal",
+            "outcome": "missed",
+            "want": 250
+          },
+          {
             "productId": "amul-butter",
-            "outcome": "wrongQty",
-            "want": 300,
-            "got": 100,
-            "silent": true
+            "outcome": "missed",
+            "want": 300
+          },
+          {
+            "productId": "fortune-mustard",
+            "outcome": "missed",
+            "want": 2000
           }
         ],
         "extras": []

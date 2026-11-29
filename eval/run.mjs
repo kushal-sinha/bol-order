@@ -17,14 +17,18 @@ const mode = arg('audio') ? 'gemini-audio' : arg('gemini') ? 'gemini-text' : 'ru
 const limit = Number(arg('limit')) || Infinity;
 
 async function post(p, body) {
+  let lastErr;
   for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(url.replace(/\/$/, '') + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+    let res;
+    try {
+      res = await fetch(url.replace(/\/$/, '') + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+    } catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
     if (res.status === 429 || res.status >= 500) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || res.status);
     return json;
   }
-  throw new Error('server kept failing');
+  throw lastErr || new Error('server kept failing');
 }
 
 let predict;
@@ -69,6 +73,7 @@ for (let i = 0; i < cases.length; i += concurrency) {
 }
 process.stdout.write('\n');
 
+for (const r of results) if (!String(r.parsedBy || '').startsWith('gemini')) console.error(`  not Gemini: ${r.id} ${r.error || r.parsedBy || ''}`);
 const byGemini = results.filter((r) => String(r.parsedBy || '').startsWith('gemini')).length;
 const summary = summarize(results, { ...meta, model: results.find((r) => r.model)?.model || null, avgLatencyMs: mode === 'rules' ? null : Math.round(ms / results.length), errors: results.filter((r) => r.error).length, understoodByGemini: mode === 'rules' ? 0 : byGemini });
 // Never report a fallback run as a Gemini result.

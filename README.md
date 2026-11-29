@@ -2,7 +2,7 @@
 
 **Voice orders for India's kirana stores, understood by Gemini.** A customer sends a WhatsApp-style voice note in Hinglish, Kannada or Hindi. Gemini on Vertex AI hears it, Bol Order matches every item to the shop's own catalogue and prices it in code, the owner approves by voice, and the customer gets a UPI payment link. The order is marked paid by a **verified webhook**, not by hand.
 
-**Live:** {{LIVE_URL}} · **Accuracy report:** {{LIVE_URL}}/eval.html
+**Live:** https://bol-order-842489322767.asia-south1.run.app · **Accuracy report:** https://bol-order-842489322767.asia-south1.run.app/eval.html
 
 ## What the judges asked for, and where it is
 
@@ -12,7 +12,18 @@
 | "Show live UPI payment-link generation" | Every confirmed bill creates a payment link (Razorpay Payment Links with `upi_link`, or the built-in test gateway) with a QR code | Confirm an order, tap **Pay via UPI** |
 | "…and webhook confirmation" | HMAC-SHA256 signed webhooks, verified in constant time; duplicates ignored; amount checked; the order turns **Paid** automatically and the customer is told | Pay on the payment page; watch **Payment events** on the owner's order |
 
-{{RESULTS}}
+## Results (measured on the live Cloud Run service, 29 Nov 2026)
+
+| Test | Cases | Auto-matched (target 90%) | Silent errors | Avg time |
+|---|---|---|---|---|
+| Built-in Hinglish parser, no AI | 175 typed orders | **97.9%** | 0.7% | instant |
+| Gemini, text transcripts | 175 typed orders | **98.4%** | 0.5% | 3.3 s |
+| Gemini, noisy voice notes (OGG/Opus, sped up, street/home noise) | 60 voice notes | **76.3%**, below target | 8.2% | 4.4 s |
+
+"Auto-matched" means the right product and quantity went on the bill with no question to the owner. A "silent error" is a wrong line added without asking, the costly kind.
+
+**Being honest about the audio number.** The 60 voice notes are synthetic: macOS text-to-speech voices (en-IN and hi-IN) reading code-switched Hinglish and Kannada, then sped up and mixed with noise. These voices often mispronounce Indian words ("aath kilo" comes out close to "ek kilo", "akki" is heard as "Horlicks"), and most misses come from that, not from matching. The next step is the same test with real recorded WhatsApp voice notes from shop customers. Every voice order still goes to the shop owner for approval before a bill is sent, so a mishearing is caught there.
+
 
 ## Architecture on Google Cloud
 
@@ -36,9 +47,9 @@ flowchart LR
 
 ```bash
 node eval/run.mjs                                  # built-in parser, in-process
-node eval/run.mjs --url={{LIVE_URL}} --gemini      # Gemini, text transcripts
+node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --gemini      # Gemini, text transcripts
 node eval/make-audio.mjs 60                        # make noisy voice notes (macOS voices + ffmpeg)
-node eval/run.mjs --url={{LIVE_URL}} --audio       # Gemini, noisy audio
+node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --audio       # Gemini, noisy audio
 ```
 
 ## Deploy your own copy
