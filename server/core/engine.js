@@ -276,7 +276,7 @@ export class BolEngine {
   async extract(text) {
     if (this.ai?.enabled) {
       try {
-        const segs = await this.ai.extract(text);
+        const segs = await this.ai.extract(text, this.vocabulary());
         if (segs?.length) return { segs, by: 'gemini' };
       } catch (e) {
         this.lastAiError = String(e.message || e);
@@ -293,10 +293,19 @@ export class BolEngine {
     this.store.save();
   }
 
+  /** Product words customers use for this shop's catalogue (Latin script), for Gemini. */
+  vocabulary() {
+    const words = new Set();
+    for (const p of this.state.products) {
+      for (const a of [p.name, ...(p.aliases || [])]) if (!/[\u0900-\u0DFF]/.test(a)) words.add(a.toLowerCase());
+    }
+    return [...words].slice(0, 300);
+  }
+
   /** A WhatsApp-style voice note: Gemini hears the audio, the engine does the rest. */
   async customerVoiceNote(audio, mimeType) {
     if (!this.ai?.enabled) throw Object.assign(new Error('Gemini is not configured'), { status: 501 });
-    const r = await this.ai.voiceNote(audio, mimeType);
+    const r = await this.ai.voiceNote(audio, mimeType, this.vocabulary());
     if (!r.clear || !r.transcript) { this.customerUnclear(); return { transcript: r.transcript, clear: false }; }
     await this.customerSays(r.transcript, { source: 'voice', segs: r.segs, by: 'gemini-audio' });
     return { transcript: r.transcript, clear: true, items: r.segs };

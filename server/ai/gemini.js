@@ -13,7 +13,12 @@ const ITEM_RULES = `Rules: keep the customer's own product words in Latin script
 numbers can be digits or words in Hindi, English, Kannada, Tamil or Marathi (ek, do, teen, chhah, ondu, eradu, rendu...);
 "aadha"=0.5, "dedh"=1.5, "dhai"=2.5, "paav"=0.25, "darjan"/"dozen"=dozen; unit is one of kg|g|l|ml|pack|pc|dozen or null;
 ignore greetings and filler like "bhaiya", "anna", "bhej do", "kodi". A change like "ande 12 kar do" is still an item with quantity 12.
-If nothing is being ordered (small talk), return "items": [].`;
+Never add an item or a quantity that was not actually said. If nothing is being ordered (small talk like "dukaan khuli hai?"), return "items": [].`;
+
+/** The shop's own product words, so Gemini hears "akki" and "Colgate" instead of guessing similar words. */
+const vocabularyHint = (vocab) => (vocab?.length
+  ? `\nWords this shop's customers use for its products (prefer these spellings when the audio matches them; do not add them if not said): ${vocab.join(', ')}.\n`
+  : '');
 
 const EXTRACT_PROMPT = `You read grocery orders sent to an Indian kirana shop, spoken in Hindi, Hinglish, English, Kannada, Tamil or Marathi, often mixed in one sentence.
 Return JSON only: {"items":[{"item":"<product words>","quantity":<number or null>,"unit":"kg|g|l|ml|pack|pc|dozen|null"}]}.
@@ -21,6 +26,7 @@ ${ITEM_RULES}
 Order: `;
 
 const VOICE_PROMPT = `This is a WhatsApp voice note sent to an Indian kirana shop. It may be noisy, fast, and mix Hindi, English, Kannada, Tamil or Marathi.
+Transcribe exactly what is said. Numbers matter: "aath" or "eight" is 8, "ek" is 1; do not guess a number you cannot hear.
 Return JSON only: {"transcript":"<what was said, Hindi/Kannada words written in Latin script>","clear":true|false,"items":[{"item":"<product words>","quantity":<number or null>,"unit":"kg|g|l|ml|pack|pc|dozen|null"}]}.
 Set "clear": false only if the audio is mostly noise or no words can be made out.
 ${ITEM_RULES}`;
@@ -96,7 +102,12 @@ export class Gemini {
         headers,
         body: JSON.stringify({
           contents: [{ role: 'user', parts }],
-          generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+          generationConfig: {
+            temperature: 0,
+            responseMimeType: 'application/json',
+            // Gemini 3 "thinks" before answering; this task needs little of it, and less is faster.
+            ...(this.model.startsWith('gemini-3') ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING || 'low' } } : {}),
+          },
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
@@ -131,14 +142,14 @@ export class Gemini {
       });
   }
 
-  async extract(text) {
-    const out = await this.call([{ text: EXTRACT_PROMPT + text }]);
+  async extract(text, vocab) {
+    const out = await this.call([{ text: EXTRACT_PROMPT.replace('\nOrder: ', `${vocabularyHint(vocab)}\nOrder: `) + text }]);
     return Gemini.toSegments(out.items);
   }
 
   /** One multimodal call: noisy voice note in, transcript + items out. */
-  async voiceNote(base64Audio, mimeType) {
-    const out = await this.call([{ inlineData: { mimeType, data: base64Audio } }, { text: VOICE_PROMPT }]);
+  async voiceNote(base64Audio, mimeType, vocab) {
+    const out = await this.call([{ inlineData: { mimeType, data: base64Audio } }, { text: VOICE_PROMPT + vocabularyHint(vocab) }]);
     return { transcript: String(out.transcript || '').trim(), clear: out.clear !== false, segs: Gemini.toSegments(out.items) };
   }
 

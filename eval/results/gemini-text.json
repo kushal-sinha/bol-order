@@ -1,0 +1,5061 @@
+{
+  "summary": {
+    "mode": "gemini-text",
+    "at": "2026-11-29T12:24:06.308Z",
+    "engine": "Gemini on Vertex AI (text transcripts)",
+    "model": "gemini-3-flash-preview",
+    "avgLatencyMs": 3965,
+    "errors": 0,
+    "understoodByGemini": 173,
+    "cases": 175,
+    "goldItems": 438,
+    "autoMatchRate": 98.2,
+    "target": 90,
+    "meetsTarget": true,
+    "outcomes": {
+      "auto": 430,
+      "asked": 6,
+      "wrongQty": 2,
+      "missed": 0,
+      "extra": 0
+    },
+    "silentErrors": 2,
+    "silentErrorRate": 0.5,
+    "byKind": {
+      "reference": {
+        "cases": 1,
+        "items": 3,
+        "auto": 3,
+        "autoRate": 100
+      },
+      "stt-noise": {
+        "cases": 4,
+        "items": 9,
+        "auto": 9,
+        "autoRate": 100
+      },
+      "devanagari": {
+        "cases": 3,
+        "items": 6,
+        "auto": 6,
+        "autoRate": 100
+      },
+      "kannada-script": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "kannada-latin": {
+        "cases": 2,
+        "items": 4,
+        "auto": 4,
+        "autoRate": 100
+      },
+      "fractions": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "rapid": {
+        "cases": 54,
+        "items": 143,
+        "auto": 138,
+        "autoRate": 96.5
+      },
+      "tamil-mix": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "marathi-mix": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "brand-first": {
+        "cases": 2,
+        "items": 4,
+        "auto": 4,
+        "autoRate": 100
+      },
+      "generic-then-specific": {
+        "cases": 1,
+        "items": 1,
+        "auto": 1,
+        "autoRate": 100
+      },
+      "filler": {
+        "cases": 1,
+        "items": 2,
+        "auto": 2,
+        "autoRate": 100
+      },
+      "english": {
+        "cases": 1,
+        "items": 3,
+        "auto": 3,
+        "autoRate": 100
+      },
+      "not-sold": {
+        "cases": 1,
+        "items": 0,
+        "auto": 0,
+        "autoRate": null
+      },
+      "small-talk": {
+        "cases": 1,
+        "items": 0,
+        "auto": 0,
+        "autoRate": null
+      },
+      "code-switched": {
+        "cases": 100,
+        "items": 255,
+        "auto": 252,
+        "autoRate": 98.8
+      }
+    },
+    "failures": [
+      {
+        "id": "gen-052",
+        "kind": "rapid",
+        "text": "bhaiya ek paket son oil 1 paket salt bhej dijiye jaldi",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-057",
+        "kind": "rapid",
+        "text": "bhaiya ek order hai paav kilo tomato ondu dozen anda haan 2 paket son oil bhej dena",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 2000,
+            "got": 2000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-095",
+        "kind": "code-switched",
+        "text": "bhaiya please two kilo dudh and acha hesaru bele 500 gram bhej dena",
+        "items": [
+          {
+            "productId": "moong-dal",
+            "outcome": "asked",
+            "want": 500,
+            "got": 500,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-107",
+        "kind": "rapid",
+        "text": "uncle aadha litre son oil ghar pe bhej do",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-123",
+        "kind": "code-switched",
+        "text": "anna swalpa 500 gram batata aur do colgate paste mattu teen keji tamaatar aur phir ek paket son oil de do bhaiya",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 1000,
+            "got": 1000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-128",
+        "kind": "rapid",
+        "text": "bhaiya ek order hai do lux sabun 5 litre son oil chahiye",
+        "items": [
+          {
+            "productId": "fortune-sunflower",
+            "outcome": "asked",
+            "want": 5000,
+            "got": 5000,
+            "silent": false
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-134",
+        "kind": "code-switched",
+        "text": "bhaiya please aadha litre doodh, woh tata namak do, 500 gram pyaz aur naalku amul butter chahiye",
+        "items": [
+          {
+            "productId": "tata-salt",
+            "outcome": "wrongQty",
+            "want": 2000,
+            "got": 1000,
+            "silent": true
+          }
+        ],
+        "extras": []
+      },
+      {
+        "id": "gen-146",
+        "kind": "rapid",
+        "text": "bhaiya ek order hai naalku surf excel 500 gram hesaru bele umm 1 namak de do bhaiya",
+        "items": [
+          {
+            "productId": "moong-dal",
+            "outcome": "wrongQty",
+            "want": 500,
+            "got": 1000,
+            "silent": true
+          }
+        ],
+        "extras": []
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "hw-01",
+      "kind": "reference",
+      "text": "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 6,
+          "got": 6,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-02",
+      "kind": "stt-noise",
+      "text": "bhaiya 8 kilo Sun oil do packet Aata aur chhah Ande bhej do",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 6,
+          "got": 6,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-03",
+      "kind": "devanagari",
+      "text": "भैया दो किलो चावल और एक दर्जन अंडे भेज दो",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-04",
+      "kind": "kannada-script",
+      "text": "ಎರಡು ಕೆಜಿ ಅಕ್ಕಿ ಮತ್ತು ಒಂದು ಲೀಟರ್ ಹಾಲು ಕೊಡಿ",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-05",
+      "kind": "kannada-latin",
+      "text": "Anna 2 kilo akki mattu ondu dozen motte kodi",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-06",
+      "kind": "fractions",
+      "text": "dedh kilo chini aur paav kilo pyaz",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-07",
+      "kind": "rapid",
+      "text": "do kilo aloo ek kilo tamatar aadha kilo pyaz ek packet namak",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-08",
+      "kind": "tamil-mix",
+      "text": "rendu kilo arisi and onnu litre paal",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-09",
+      "kind": "marathi-mix",
+      "text": "don kilo kanda ani ek kilo batata",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-10",
+      "kind": "brand-first",
+      "text": "Fortune oil 5 litre aur aata 10 kilo",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-11",
+      "kind": "generic-then-specific",
+      "text": "tel, sarson ka tel ek litre",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-12",
+      "kind": "filler",
+      "text": "haan bhaiya umm do packet doodh matlab amul wala aur ek bread",
+      "items": [
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-13",
+      "kind": "stt-noise",
+      "text": "ek surf exel aur do lux sabun",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 2,
+          "got": 2,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-14",
+      "kind": "stt-noise",
+      "text": "teen packet parle g aur chai pati ek",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-15",
+      "kind": "english",
+      "text": "two kg sugar one kg salt and a dozen eggs please",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-16",
+      "kind": "kannada-latin",
+      "text": "aidu kilo eerulli mattu eradu kilo aloogadde beku",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-17",
+      "kind": "rapid",
+      "text": "bhaiya 1 kilo toor dal 1 kilo moong dal 2 kilo chini jaldi bhejo",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-18",
+      "kind": "devanagari",
+      "text": "आधा लीटर दूध और एक ब्रेड",
+      "items": [
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-19",
+      "kind": "devanagari",
+      "text": "दो किलो आटा और पाँच अंडे",
+      "items": [
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 5,
+          "got": 5,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-20",
+      "kind": "brand-first",
+      "text": "amul butter ek aur colgate do",
+      "items": [
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-21",
+      "kind": "not-sold",
+      "text": "do kilo paneer aur ek packet maggi",
+      "items": [],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-22",
+      "kind": "small-talk",
+      "text": "bhaiya dukaan khuli hai kya abhi",
+      "items": [],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "rules"
+    },
+    {
+      "id": "hw-23",
+      "kind": "rapid",
+      "text": "sakkare ondu kilo uppu ondu packet haalu eradu litre",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-24",
+      "kind": "stt-noise",
+      "text": "basmati chaawal paanch kilo aur arhar dal do kilo",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "hw-25",
+      "kind": "code-switched",
+      "text": "please send 1 litre refined tel and 2 packet atta",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-001",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai akki 500 gram, 10 kilo aata bhej dena",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-002",
+      "kind": "code-switched",
+      "text": "anna ek surf, 2 paket gehun ka aata chahiye",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-003",
+      "kind": "code-switched",
+      "text": "bhaiya two uppu mattu two kg sarson ka tel ghar pe bhej do",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-004",
+      "kind": "rapid",
+      "text": "anna aadha kilo tomato ek parle umm eggs 2 dozen bhej dena",
+      "items": [
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-005",
+      "kind": "code-switched",
+      "text": "bhaiya gehun ka aata aidu kilo aur phir aadha litre milk and aidu kilo batata ghar pe bhej do",
+      "items": [
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-006",
+      "kind": "rapid",
+      "text": "hello bhaiya surf excel ondu bhej do",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-007",
+      "kind": "code-switched",
+      "text": "bhaiya three litre kachi ghani and ek pack surf exel bhej dena",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-008",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai paav kilo akki bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-009",
+      "kind": "code-switched",
+      "text": "anna swalpa parle g biscuit do paket aur teen paket bread aur phir 2 tea powder kodi",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1200,
+          "got": 1200,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-010",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai 500 gram batata mattu surf excel naalku bhej do",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-011",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai 500 gram chawal aur phir sunflower oil 1 packet bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-012",
+      "kind": "rapid",
+      "text": "anna one keji chaawal rendu ltr fortune tel woh 2 dozen anday aadha litre milk",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-013",
+      "kind": "code-switched",
+      "text": "anna ek packet surf exel aur phir tamaatar three kilo and 1 pack britannia bread mattu sunflower oil aadha litre chahiye",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-014",
+      "kind": "rapid",
+      "text": "naalku butter de do bhaiya",
+      "items": [
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-015",
+      "kind": "code-switched",
+      "text": "bhaiya please rendu colgate, paav kilo chaawal bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-016",
+      "kind": "rapid",
+      "text": "cheeni derh kilo two pack colgate chahiye",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-017",
+      "kind": "rapid",
+      "text": "bhaiya please 1 pack chai pati",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-018",
+      "kind": "code-switched",
+      "text": "bhaiya naalku britannia bread, two kilo sarso ka tel aur phir woh aadha litre sunflower oil, haan do salt ghar pe bhej do",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-019",
+      "kind": "code-switched",
+      "text": "ek paket sarson ka tel aur phir lux do darjan chahiye",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-020",
+      "kind": "code-switched",
+      "text": "hello bhaiya surf rendu bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-021",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai sarso ka tel ek kg, 1 colgate bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-022",
+      "kind": "code-switched",
+      "text": "bhaiya please 4 surf, ondu keji togari bele ghar pe bhej do",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-023",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai akki aidu keji 2 kg sunflower tel hesaru bele 3 kg de do bhaiya",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-024",
+      "kind": "rapid",
+      "text": "hello bhaiya 1 litre sarso ka tel bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-025",
+      "kind": "code-switched",
+      "text": "anna swalpa sunflower tel two pack aur phir dedh kilo cheeni aur pav kilo mung dal, aadha kilo tamatar",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-026",
+      "kind": "rapid",
+      "text": "bhaiya 1 parle g biscuit aadha litre sun oil makhan eradu pack",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-027",
+      "kind": "code-switched",
+      "text": "anna swalpa do tata namak aur umm akki pav kilo, naalku surf exel, mung dal dedh kilo bhej dena",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-028",
+      "kind": "rapid",
+      "text": "anna swalpa rendu packet colgate acha derh kilo sakkare rendu ltr haalu aadha kilo rice de do bhaiya",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-029",
+      "kind": "code-switched",
+      "text": "anna tea powder ondu aur phir aadha kilo eerulli",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-030",
+      "kind": "code-switched",
+      "text": "bhaiya derh kilo basmati chawal",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-031",
+      "kind": "code-switched",
+      "text": "bhaiya ondu dozen lux soap and dedh kilo tamaatar mattu one kg sun oil de do bhaiya",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-032",
+      "kind": "rapid",
+      "text": "anna ek colgate bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-033",
+      "kind": "code-switched",
+      "text": "anna swalpa two pack refined tel aur phir acha aidu kg gehun ka aata aur do darjan lux aur phir teen paket parle g bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-034",
+      "kind": "code-switched",
+      "text": "anna rendu kilo sun oil, ek darjan lux aur do paket colgate",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-035",
+      "kind": "rapid",
+      "text": "uncle teen keji sugar pav kilo moong dal mooru paket makhan rendu paket kachi ghani ghar pe bhej do",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-036",
+      "kind": "rapid",
+      "text": "anna swalpa do paket fortune tel 3 paket uppu aadha litre doodh dedh kilo tomato bhej dena",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-037",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai sun oil eradu paket matlab 1 dozen lux matlab panch liter sarso ka tel 2 bread",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 800,
+          "got": 800,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-038",
+      "kind": "rapid",
+      "text": "uncle 3 ltr sunflower tel derh kilo akki de do bhaiya",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-039",
+      "kind": "rapid",
+      "text": "uncle aadha kilo shakkar chaawal 500 gram 1 surf excel ek parle chahiye",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-040",
+      "kind": "code-switched",
+      "text": "bhaiya 500 gram sugar de do bhaiya",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-041",
+      "kind": "code-switched",
+      "text": "bhaiya please kachi ghani 2 packet, pav kilo potato aur 2 pack parle aur phir makhan 4 bhej do",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-042",
+      "kind": "code-switched",
+      "text": "chaar lux sabun, 1 kilo sun oil ghar pe bhej do",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 4,
+          "got": 4,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-043",
+      "kind": "code-switched",
+      "text": "bhaiya please surf exel chaar aur tamatar aadha kilo de do bhaiya",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-044",
+      "kind": "code-switched",
+      "text": "anna swalpa derh kilo togari bele mattu ondu surf excel aur phir 1 tea powder",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-045",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai double roti ek pack chahiye",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-046",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai ek darjan ande 5 liter sunflower oil ondu dozen lux",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-047",
+      "kind": "code-switched",
+      "text": "anna swalpa one paket surf excel",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-048",
+      "kind": "code-switched",
+      "text": "bhaiya ondu packet double roti, derh kilo arhar dal mattu paav kilo onion, rendu kilo sarso ka tel chahiye",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-049",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai sugar dedh kilo, woh double roti ek bhej dena",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-050",
+      "kind": "code-switched",
+      "text": "bhaiya please shakkar dedh kilo de do bhaiya",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-051",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai char chai pati, umm aadha kilo pyaaz",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-052",
+      "kind": "rapid",
+      "text": "bhaiya ek paket son oil 1 paket salt bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "asked",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-053",
+      "kind": "rapid",
+      "text": "anna swalpa 8 kilo kachi ghani umm teen packet chai pati 4 colgate acha dedh kilo cheeni bhej dena",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 750,
+          "got": 750,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-054",
+      "kind": "rapid",
+      "text": "naalku britannia bread ghar pe bhej do",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-055",
+      "kind": "code-switched",
+      "text": "bhaiya please 10 lux sabun aur phir paav kilo togari bele bhej dena",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 10,
+          "got": 10,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-056",
+      "kind": "code-switched",
+      "text": "anna do packet ata mattu panch keji mung dal aur 4 uppu, 2 paket tea powder bhej dena",
+      "items": [
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-057",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai paav kilo tomato ondu dozen anda haan 2 paket son oil bhej dena",
+      "items": [
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "asked",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-058",
+      "kind": "code-switched",
+      "text": "bhaiya do paket tata namak, 500 gram eerulli, aath kilo amul doodh bhej dena",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-059",
+      "kind": "code-switched",
+      "text": "uncle chaar tata chai aur matlab tamaatar paav kilo bhej do",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-060",
+      "kind": "code-switched",
+      "text": "bhaiya please aidu kilo shakkar and one packet sunflower tel",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-061",
+      "kind": "code-switched",
+      "text": "hello bhaiya two packet colgate aur 1 kg sun oil bhej do",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-062",
+      "kind": "code-switched",
+      "text": "bhaiya please two paket tata namak, atta das kilo mattu mooru pack surf excel ghar pe bhej do",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-063",
+      "kind": "code-switched",
+      "text": "anna swalpa togari bele pav kilo aur dedh kilo eerulli aur teen packet tata chai, mooru kg aloo",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 750,
+          "got": 750,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-064",
+      "kind": "code-switched",
+      "text": "hello bhaiya ondu kilo kanda and matlab one paket parle bhej dena",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-065",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai 1 bag ata eradu pack tata namak eradu packet amul doodh sarso ka tel aadha litre bhej dena",
+      "items": [
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-066",
+      "kind": "code-switched",
+      "text": "bhaiya ek dozen anda kodi",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-067",
+      "kind": "code-switched",
+      "text": "bhaiya dedh kilo potato and two kg sunflower oil bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-068",
+      "kind": "rapid",
+      "text": "bhaiya aadha kilo kanda chaawal dedh kilo acha 2 dozen lux soap tata namak char bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-069",
+      "kind": "rapid",
+      "text": "bhaiya tamatar 500 gram double roti chaar potato 500 gram 1 parle g biscuit",
+      "items": [
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-070",
+      "kind": "code-switched",
+      "text": "bhaiya ek surf ghar pe bhej do",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-071",
+      "kind": "rapid",
+      "text": "anna swalpa aadha kilo moong dal kodi",
+      "items": [
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-072",
+      "kind": "rapid",
+      "text": "uncle gehun ka aata panch kg de do bhaiya",
+      "items": [
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-073",
+      "kind": "code-switched",
+      "text": "bhaiya please aadha litre mustard oil and umm one liter doodh aur phir 500 gram hesaru bele bhej dena",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-074",
+      "kind": "code-switched",
+      "text": "bhaiya paav kilo batata and paav kilo onion aur phir char double roti aur phir acha teen pack tata chai",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 750,
+          "got": 750,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-075",
+      "kind": "rapid",
+      "text": "hello bhaiya three ltr sun oil 500 gram chawal one kg milk aidu kg eerulli de do bhaiya",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-076",
+      "kind": "code-switched",
+      "text": "uncle aidu litre kachi ghani and basmati chawal 500 gram and bread 1 packet bhej do",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-077",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai 1 dozen lux sabun 1 pack surf excel ek packet parle g rendu paket britannia bread kodi",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 800,
+          "got": 800,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-078",
+      "kind": "code-switched",
+      "text": "anna swalpa parle g eradu chahiye",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-079",
+      "kind": "code-switched",
+      "text": "uncle hesaru bele dedh kilo and matlab two kilo basmati chawal and surf excel do paket aur rendu ltr sarson ka tel ghar pe bhej do",
+      "items": [
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-080",
+      "kind": "code-switched",
+      "text": "anna aadha kilo pyaaz aur phir two lux soap aur aadha litre doodh, haan naalku parle g biscuit bhej do",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 2,
+          "got": 2,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-081",
+      "kind": "code-switched",
+      "text": "anna swalpa two parle mattu acha chhe lux de do bhaiya",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 6,
+          "got": 6,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-082",
+      "kind": "code-switched",
+      "text": "anna swalpa ondu paket chai patti",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-083",
+      "kind": "code-switched",
+      "text": "uncle pav kilo chaawal and ek pack mustard oil ghar pe bhej do",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-084",
+      "kind": "code-switched",
+      "text": "bhaiya one paket salt, mooru packet colgate paste chahiye",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-085",
+      "kind": "rapid",
+      "text": "hello bhaiya aloogadde rendu kg 500 gram tamatar",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-086",
+      "kind": "rapid",
+      "text": "hello bhaiya aadha litre refined tel char tata chai woh double roti rendu paket naalku uppu kodi",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 800,
+          "got": 800,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-087",
+      "kind": "rapid",
+      "text": "anna aath kilo sunflower oil kodi",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-088",
+      "kind": "code-switched",
+      "text": "uncle rendu paket kachi ghani, tuvar dal rendu keji aur phir aadha litre haalu",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-089",
+      "kind": "rapid",
+      "text": "uncle pav kilo arhar dal aadha litre refined tel woh lux soap barah dedh kilo potato ghar pe bhej do",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-090",
+      "kind": "code-switched",
+      "text": "anna swalpa parle g biscuit 1 paket, teen ltr fortune tel aur phir 500 gram toor dal aur 1 dozen motte de do bhaiya",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-091",
+      "kind": "code-switched",
+      "text": "kanda paav kilo mattu chaar tata chai bhej dena",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-092",
+      "kind": "code-switched",
+      "text": "bhaiya 4 double roti",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-093",
+      "kind": "code-switched",
+      "text": "pav kilo tomato kodi",
+      "items": [
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-094",
+      "kind": "code-switched",
+      "text": "uncle chaawal two kg aur phir salt 2 packet ghar pe bhej do",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-095",
+      "kind": "code-switched",
+      "text": "bhaiya please two kilo dudh and acha hesaru bele 500 gram bhej dena",
+      "items": [
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "asked",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-096",
+      "kind": "code-switched",
+      "text": "bhaiya please 500 gram toor dal and pav kilo basmati chawal aur haalu 8 kilo aur phir 1 surf exel chahiye",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-097",
+      "kind": "code-switched",
+      "text": "2 amul butter, acha naalku double roti mattu haan aadha kilo chawal aur milk aadha litre ghar pe bhej do",
+      "items": [
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 1600,
+          "got": 1600,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-098",
+      "kind": "code-switched",
+      "text": "uncle ondu pack mustard oil, 4 namak aur haan chaar colgate paste",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-099",
+      "kind": "code-switched",
+      "text": "hello bhaiya barah lux soap aur one pack double roti and pav kilo akki chahiye",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-100",
+      "kind": "code-switched",
+      "text": "hello bhaiya teen pack colgate paste aur chini aadha kilo mattu ondu packet butter bhej do",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-101",
+      "kind": "code-switched",
+      "text": "aidu kg rice and woh 500 gram aloogadde, 2 packet colgate and 2 pack surf bhej dena",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-102",
+      "kind": "rapid",
+      "text": "hello bhaiya aadha kilo pyaaz chai patti 1 bhej dena",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-103",
+      "kind": "code-switched",
+      "text": "anna do keji pyaaz and batata dedh kilo bhej dena",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-104",
+      "kind": "code-switched",
+      "text": "bhaiya 500 gram togari bele, 500 gram sugar de do bhaiya",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-105",
+      "kind": "code-switched",
+      "text": "bhaiya please six anda and ondu packet chai pati bhej dena",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 6,
+          "got": 6,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-106",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai char tata namak aur phir 10 eggs aur phir aidu liter sunflower oil mattu paav kilo aloogadde chahiye",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 10,
+          "got": 10,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-107",
+      "kind": "rapid",
+      "text": "uncle aadha litre son oil ghar pe bhej do",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "asked",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-108",
+      "kind": "rapid",
+      "text": "uncle potato derh kilo surf exel ondu paket kodi",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-109",
+      "kind": "rapid",
+      "text": "anna swalpa do darjan ande tea powder chaar",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-110",
+      "kind": "rapid",
+      "text": "three paket parle g do tata chai one salt panch ltr sun oil de do bhaiya",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-111",
+      "kind": "rapid",
+      "text": "bhaiya kachi ghani aadha litre aadha kilo tamatar 500 gram onion ghar pe bhej do",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-112",
+      "kind": "code-switched",
+      "text": "tata chai 2, acha do packet gehun ka aata aur phir paav kilo potato de do bhaiya",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "aashirvaad-atta",
+          "outcome": "auto",
+          "want": 10000,
+          "got": 10000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-113",
+      "kind": "code-switched",
+      "text": "bhaiya do tata chai bhej dena",
+      "items": [
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-114",
+      "kind": "code-switched",
+      "text": "500 gram batata aur surf excel three pack bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-115",
+      "kind": "code-switched",
+      "text": "anna ek dozen ande and mooru keji chawal aur phir umm two packet chai patti ghar pe bhej do",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-116",
+      "kind": "code-switched",
+      "text": "uncle aadha kilo akki mattu char tata namak chahiye",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-117",
+      "kind": "code-switched",
+      "text": "anna do paket sun oil aur phir pyaaz paav kilo and 8 kilo doodh bhej dena",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-118",
+      "kind": "code-switched",
+      "text": "anna swalpa two keji arhar dal, aidu ltr sunflower tel aur acha aadha kilo shakkar aur two paket colgate bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-119",
+      "kind": "code-switched",
+      "text": "bhaiya please double roti ek packet bhej do",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-120",
+      "kind": "code-switched",
+      "text": "hello bhaiya rice 1 kg aur phir haan derh kilo batata chahiye",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-121",
+      "kind": "code-switched",
+      "text": "bhaiya please dedh kilo chini aur aadha litre doodh aur do darjan lux soap aur phir aadha kilo aloogadde chahiye",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-122",
+      "kind": "rapid",
+      "text": "bhaiya do darjan anda haan 2 packet colgate potato 500 gram haan sun oil 2 paket bhej do",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-123",
+      "kind": "code-switched",
+      "text": "anna swalpa 500 gram batata aur do colgate paste mattu teen keji tamaatar aur phir ek paket son oil de do bhaiya",
+      "items": [
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "asked",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "rules"
+    },
+    {
+      "id": "gen-124",
+      "kind": "rapid",
+      "text": "dedh kilo sakkare aadha kilo potato bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-125",
+      "kind": "code-switched",
+      "text": "anna swalpa 3 paket surf aur chai pati 2 packet aur teen paket amul butter bhej dena",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 3000,
+          "got": 3000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-126",
+      "kind": "code-switched",
+      "text": "hello bhaiya rendu packet sun oil, 5 ltr kachi ghani mattu naalku parle g biscuit bhej do",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-127",
+      "kind": "code-switched",
+      "text": "uncle parle g do packet aur dedh kilo tamatar chahiye",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-128",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai do lux sabun 5 litre son oil chahiye",
+      "items": [
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 2,
+          "got": 2,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "asked",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-129",
+      "kind": "rapid",
+      "text": "anna swalpa rendu parle 4 colgate paste 8 kilo sun oil de do bhaiya",
+      "items": [
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 8000,
+          "got": 8000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-130",
+      "kind": "code-switched",
+      "text": "bhaiya 500 gram chaawal aur matlab derh kilo potato, 500 gram shakkar aur phir acha 1 namak chahiye",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-131",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai chaawal 500 gram ghar pe bhej do",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-132",
+      "kind": "code-switched",
+      "text": "bhaiya salt chaar aur phir barah ande and sunflower tel aadha litre",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-133",
+      "kind": "rapid",
+      "text": "anna do surf exel sunflower tel 2 packet shakkar 500 gram dedh kilo aloogadde bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "potato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-134",
+      "kind": "code-switched",
+      "text": "bhaiya please aadha litre doodh, woh tata namak do, 500 gram pyaz aur naalku amul butter chahiye",
+      "items": [
+        {
+          "productId": "amul-taaza",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "wrongQty",
+          "want": 2000,
+          "got": 1000,
+          "silent": true
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 400,
+          "got": 400,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-135",
+      "kind": "rapid",
+      "text": "aadha kilo tomato 500 gram arhar dal kodi",
+      "items": [
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-136",
+      "kind": "code-switched",
+      "text": "bhaiya please one paket surf mattu rendu litre sunflower oil de do bhaiya",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-137",
+      "kind": "code-switched",
+      "text": "bhaiya ek order hai do darjan anday mattu hesaru bele aidu kg and tamatar derh kilo bhej dijiye jaldi",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "auto",
+          "want": 5000,
+          "got": 5000,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-138",
+      "kind": "rapid",
+      "text": "bhaiya please aadha litre sun oil kodi",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-139",
+      "kind": "code-switched",
+      "text": "hello bhaiya 2 dozen ande, 500 gram tamaatar and umm one colgate paste de do bhaiya",
+      "items": [
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "tomato",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-140",
+      "kind": "code-switched",
+      "text": "bhaiya ek paket sun oil and woh eradu packet sarson ka tel chahiye",
+      "items": [
+        {
+          "productId": "fortune-sunflower",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-141",
+      "kind": "rapid",
+      "text": "hello bhaiya onion pav kilo ek kg rice chahiye",
+      "items": [
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-142",
+      "kind": "rapid",
+      "text": "anna eradu britannia bread three paket amul butter pav kilo arhar dal 500 gram sugar chahiye",
+      "items": [
+        {
+          "productId": "britannia-bread",
+          "outcome": "auto",
+          "want": 800,
+          "got": 800,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 250,
+          "got": 250,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-143",
+      "kind": "code-switched",
+      "text": "ek paket surf excel and 500 gram cheeni aur 1 colgate paste and 2 makhan kodi",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 100,
+          "got": 100,
+          "silent": false
+        },
+        {
+          "productId": "amul-butter",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-144",
+      "kind": "code-switched",
+      "text": "anna swalpa aadha litre sarso ka tel mattu rendu chai patti mattu rendu packet surf exel mattu derh kilo eerulli bhej dena",
+      "items": [
+        {
+          "productId": "fortune-mustard",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        },
+        {
+          "productId": "tata-tea",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "onion",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-145",
+      "kind": "code-switched",
+      "text": "bhaiya please derh kilo akki and do darjan anda, parle g teen paket",
+      "items": [
+        {
+          "productId": "india-gate-rice",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "eggs",
+          "outcome": "auto",
+          "want": 24,
+          "got": 24,
+          "silent": false
+        },
+        {
+          "productId": "parle-g",
+          "outcome": "auto",
+          "want": 300,
+          "got": 300,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-146",
+      "kind": "rapid",
+      "text": "bhaiya ek order hai naalku surf excel 500 gram hesaru bele umm 1 namak de do bhaiya",
+      "items": [
+        {
+          "productId": "surf-excel",
+          "outcome": "auto",
+          "want": 4000,
+          "got": 4000,
+          "silent": false
+        },
+        {
+          "productId": "moong-dal",
+          "outcome": "wrongQty",
+          "want": 500,
+          "got": 1000,
+          "silent": true
+        },
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 1000,
+          "got": 1000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-147",
+      "kind": "rapid",
+      "text": "anna swalpa 2 salt bhej dena",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-148",
+      "kind": "code-switched",
+      "text": "anna swalpa do colgate paste ghar pe bhej do",
+      "items": [
+        {
+          "productId": "colgate",
+          "outcome": "auto",
+          "want": 200,
+          "got": 200,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-149",
+      "kind": "rapid",
+      "text": "bhaiya 500 gram sakkare aadha kilo arhar dal ghar pe bhej do",
+      "items": [
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        },
+        {
+          "productId": "toor-dal",
+          "outcome": "auto",
+          "want": 500,
+          "got": 500,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    },
+    {
+      "id": "gen-150",
+      "kind": "code-switched",
+      "text": "anna do paket tata namak aur cheeni dedh kilo mattu ek darjan lux sabun bhej dena",
+      "items": [
+        {
+          "productId": "tata-salt",
+          "outcome": "auto",
+          "want": 2000,
+          "got": 2000,
+          "silent": false
+        },
+        {
+          "productId": "sugar",
+          "outcome": "auto",
+          "want": 1500,
+          "got": 1500,
+          "silent": false
+        },
+        {
+          "productId": "lux-soap",
+          "outcome": "auto",
+          "want": 12,
+          "got": 12,
+          "silent": false
+        }
+      ],
+      "extras": [],
+      "model": "gemini-3-flash-preview",
+      "parsedBy": "gemini"
+    }
+  ]
+}
