@@ -56,7 +56,12 @@ export class Gemini {
 
   // A permission/billing refusal (401/403) means every call will fail the same way:
   // report Gemini as unavailable so the app uses its fallbacks instead of erroring.
-  get enabled() { return !this.blockedReason && (this.vertexReady || Boolean(this.apiKey)); }
+  // It retries after a few minutes, because access changes (like a billing upgrade) take
+  // a while to reach every Google server.
+  get enabled() {
+    if (this.blockedReason && Date.now() > this.blockedUntil) this.blockedReason = null;
+    return !this.blockedReason && (this.vertexReady || Boolean(this.apiKey));
+  }
   get backend() { return this.vertexReady ? 'vertex' : this.apiKey ? 'api-key' : 'off'; }
 
   async metadata(path) {
@@ -97,7 +102,10 @@ export class Gemini {
       });
       if (!res.ok) {
         const body = (await res.text()).slice(0, 300);
-        if (res.status === 401 || res.status === 403) this.blockedReason = `Gemini ${res.status}: ${(body.match(/"message":\s*"([^"]+)/) || [])[1] || body}`;
+        if (res.status === 401 || res.status === 403) {
+          this.blockedReason = `Gemini ${res.status}: ${(body.match(/"message":\s*"([^"]+)/) || [])[1] || body}`;
+          this.blockedUntil = Date.now() + Number(process.env.GEMINI_RETRY_MS || 3 * 60 * 1000);
+        }
         throw new Error(`Gemini ${res.status}: ${body.slice(0, 160)}`);
       }
       const data = await res.json();
