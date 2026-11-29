@@ -5,7 +5,7 @@ set -euo pipefail
 PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
 REGION="${REGION:-asia-south1}"          # Mumbai
 SERVICE="${SERVICE:-bol-order}"
-MODEL="${MODEL:-gemini-2.5-flash}"
+MODEL="${MODEL:-gemini-3-flash-preview}"
 NUMBER="$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')"
 SA="${NUMBER}-compute@developer.gserviceaccount.com"
 set -x

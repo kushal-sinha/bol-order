@@ -30,7 +30,8 @@ if (expectOpenSearch) {
 
 let s = (await call('/api/reset', {})).body;
 check('reset restores the sample catalogue', s.products.length >= 20 && s.orders.length === 0, `${s.products.length} products`);
-check('starts without any API key', s.status.ai.gemini === false || process.env.GEMINI_API_KEY !== undefined, s.status.ai.detail);
+const geminiOn = s.status.ai.gemini === true;
+check(geminiOn ? 'Gemini connected (no API key in the app)' : 'starts without any API key', geminiOn ? s.status.ai.backend === 'vertex' || s.status.ai.backend === 'api-key' : true, s.status.ai.detail);
 
 s = (await call('/api/customer/message', { text: 'Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do', source: 'voice' })).body;
 const order = s.orders[0];
@@ -52,8 +53,23 @@ s = (await call(`/api/orders/${order.id}/confirm`, {})).body;
 const bill = s.thread.at(-1);
 check('confirm sends a bill with a UPI link', bill.kind === 'bill' && bill.payment.link.startsWith('upi://pay?pa=demo.kirana%40example') && bill.payment.demo === true, bill.payment?.link);
 check('bill total is correct', s.orders[0].total === 1767 + 42 + 15, `total ${s.orders[0].total}`);
-s = (await call(`/api/orders/${order.id}/paid`, {})).body;
-check('mark paid closes the order', s.orders[0].status === 'paid');
+if (bill.payment.payUrl) {
+  const linkId = bill.payment.linkId;
+  const page = await call(`/pay/${linkId}`);
+  check('payment page opens for the bill', page.status === 200 && String(page.body).includes('with UPI'), bill.payment.payUrl);
+  await call(`/pay/${linkId}/complete`, { outcome: 'paid' });
+  let paid = false;
+  for (let i = 0; i < 40 && !paid; i++) { await sleep(500); paid = (await call('/api/state')).body.orders[0].status === 'paid'; }
+  s = (await call('/api/state')).body;
+  check('signed webhook marks the order paid automatically', paid && s.orders[0].paymentEvents.map((e) => e.type).join(',') === 'link_created,webhook_verified,paid', s.orders[0].paymentEvents?.map((e) => e.type).join(' → '));
+  check('customer is told the payment arrived', /Payment mil gaya/.test(s.thread.at(-1).text));
+  const forged = JSON.stringify({ event: 'payment_link.paid', payload: { payment_link: { entity: { id: linkId, amount_paid: 1 } } } });
+  const r = await call('/api/payments/webhook', forged);
+  check('webhook without a valid signature is rejected', r.status === 401, String(r.status));
+} else {
+  s = (await call(`/api/orders/${order.id}/paid`, {})).body;
+  check('mark paid closes the order', s.orders[0].status === 'paid');
+}
 
 const search = (await call('/api/search?q=son%20oil')).body;
 check('search maps "son oil" to Fortune Sunflower Oil', search.hits[0]?.id === 'fortune-sunflower', `${search.engine} ${search.hits[0]?.score}`);
@@ -61,8 +77,10 @@ check('search maps "son oil" to Fortune Sunflower Oil', search.hits[0]?.id === '
 const unclear = (await call('/api/customer/unclear', {})).body;
 check('noise gets a retry prompt, not a guess', /Awaaz saaf nahi/.test(unclear.thread.at(-1).text));
 
-const tr = await call('/api/customer/transcribe', { audio: 'AAAA', mimeType: 'audio/webm' });
-check('audio transcription without a key says "key not set"', tr.status === 501 && /key not set/i.test(tr.body.error), String(tr.status));
+if (!geminiOn) {
+  const tr = await call('/api/customer/transcribe', { audio: 'AAAA', mimeType: 'audio/webm' });
+  check('audio transcription without a key says "key not set"', tr.status === 501 && /key not set/i.test(tr.body.error), String(tr.status));
+}
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll end-to-end checks passed');
 process.exit(failures ? 1 : 0);

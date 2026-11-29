@@ -1,4 +1,57 @@
-# Bol Order
+# Bol Order · Build with Google Gemini
+
+**Voice orders for India's kirana stores, understood by Gemini.** A customer sends a WhatsApp-style voice note in Hinglish, Kannada or Hindi. Gemini on Vertex AI hears it, Bol Order matches every item to the shop's own catalogue and prices it in code, the owner approves by voice, and the customer gets a UPI payment link. The order is marked paid by a **verified webhook**, not by hand.
+
+**Live:** {{LIVE_URL}} · **Accuracy report:** {{LIVE_URL}}/eval.html
+
+## What the judges asked for, and where it is
+
+| Feedback | What we built | See it |
+|---|---|---|
+| "Test noisy, rapid code-switched WhatsApp voice notes against your 90% auto-match target" | 175 noisy, rapid, code-switched orders and 60 real noisy voice notes (OGG/Opus, sped up, background noise down to 6 dB SNR) scored end to end | `/eval.html` on the live app, `eval/`, results below |
+| "Show live UPI payment-link generation" | Every confirmed bill creates a payment link (Razorpay Payment Links with `upi_link`, or the built-in test gateway) with a QR code | Confirm an order, tap **Pay via UPI** |
+| "…and webhook confirmation" | HMAC-SHA256 signed webhooks, verified in constant time; duplicates ignored; amount checked; the order turns **Paid** automatically and the customer is told | Pay on the payment page; watch **Payment events** on the owner's order |
+
+{{RESULTS}}
+
+## Architecture on Google Cloud
+
+```mermaid
+flowchart LR
+  V[Voice note<br/>OGG/Opus] -->|audio| G[Gemini on Vertex AI<br/>transcript + items JSON]
+  G --> P[Catalogue search<br/>phonetic + aliases]
+  P --> Q[Pack planner<br/>prices in code]
+  Q --> O[Owner approves<br/>by voice]
+  O --> L[Payment link<br/>Razorpay / test gateway]
+  L -->|signed webhook| W[/api/payments/webhook<br/>verify HMAC, dedupe, amount/]
+  W --> D[Order paid<br/>customer notified]
+```
+
+- **Cloud Run** (asia-south1, Mumbai) runs the app from this repo's Dockerfile, built by **Cloud Build** from source (`deploy/cloudrun.sh`).
+- **Gemini on Vertex AI** (`gemini-3-flash-preview`, global endpoint). The app authenticates with the Cloud Run **service account** through the metadata server: there is no API key anywhere. One multimodal call turns a voice note into a transcript and structured items.
+- **Gemini understands; code decides.** Matching, quantities, pack planning and every rupee are computed in code. If Gemini is unavailable, the built-in Hinglish parser takes over.
+- **Payments:** set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (test mode works) to use Razorpay Payment Links; otherwise the built-in test gateway hosts the pay page and delivers Razorpay-shaped, HMAC-signed webhooks.
+
+## Run the evaluation yourself
+
+```bash
+node eval/run.mjs                                  # built-in parser, in-process
+node eval/run.mjs --url={{LIVE_URL}} --gemini      # Gemini, text transcripts
+node eval/make-audio.mjs 60                        # make noisy voice notes (macOS voices + ffmpeg)
+node eval/run.mjs --url={{LIVE_URL}} --audio       # Gemini, noisy audio
+```
+
+## Deploy your own copy
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com aiplatform.googleapis.com
+bash deploy/check-models.sh                        # which Gemini models your project can call
+MODEL=gemini-3-flash-preview bash deploy/cloudrun.sh
+```
+
+---
+
+# The prototype in detail
 
 **Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 

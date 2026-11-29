@@ -26,7 +26,7 @@ Set "clear": false only if the audio is mostly noise or no words can be made out
 ${ITEM_RULES}`;
 
 export class Gemini {
-  constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview',
     location = process.env.GEMINI_LOCATION || 'global', project = process.env.GOOGLE_CLOUD_PROJECT,
     useVertex = process.env.GEMINI_VERTEX, timeoutMs = 15000 } = {}) {
     this.apiKey = apiKey || '';
@@ -54,7 +54,9 @@ export class Gemini {
     return this;
   }
 
-  get enabled() { return this.vertexReady || Boolean(this.apiKey); }
+  // A permission/billing refusal (401/403) means every call will fail the same way:
+  // report Gemini as unavailable so the app uses its fallbacks instead of erroring.
+  get enabled() { return !this.blockedReason && (this.vertexReady || Boolean(this.apiKey)); }
   get backend() { return this.vertexReady ? 'vertex' : this.apiKey ? 'api-key' : 'off'; }
 
   async metadata(path) {
@@ -93,7 +95,11 @@ export class Gemini {
         }),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
-      if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 160)}`);
+      if (!res.ok) {
+        const body = (await res.text()).slice(0, 300);
+        if (res.status === 401 || res.status === 403) this.blockedReason = `Gemini ${res.status}: ${(body.match(/"message":\s*"([^"]+)/) || [])[1] || body}`;
+        throw new Error(`Gemini ${res.status}: ${body.slice(0, 160)}`);
+      }
       const data = await res.json();
       const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
       const out = JSON.parse(text.replace(/^```json\s*|```$/g, ''));
@@ -134,6 +140,6 @@ export class Gemini {
   }
 
   status() {
-    return { gemini: this.enabled, backend: this.backend, model: this.enabled ? this.model : null, location: this.vertexReady ? this.location : null, lastError: this.lastError, stats: this.stats };
+    return { gemini: this.enabled, backend: this.backend, model: this.model, location: this.vertexReady ? this.location : null, blocked: this.blockedReason || null, lastError: this.lastError, stats: this.stats };
   }
 }

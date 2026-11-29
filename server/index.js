@@ -77,6 +77,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
       ...st,
       detail: st.gemini
         ? `Gemini ${st.model} via ${st.backend === 'vertex' ? `Vertex AI (${st.location})` : 'API key'}`
+        : st.blocked ? `Gemini unavailable (${st.blocked}): using the built-in Hinglish parser`
         : 'Gemini not configured: using the built-in Hinglish parser',
       lastError: st.lastError || engine.lastAiError || null,
     };
@@ -161,7 +162,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   app.post('/api/eval/text', rateLimit({ perMinute: 400 }), wrap(async (req) => {
     const text = String(req.body?.text || '');
     const started = Date.now();
-    const out = await evalRun({ text, useAi: req.body?.useGemini !== false });
+    const out = await evalRun({ text, useAi: req.body?.useGemini !== false && ai.enabled });
     return { ...out, ms: Date.now() - started, model: ai.enabled ? ai.model : null };
   }));
   app.post('/api/eval/voice-note', rateLimit({ perMinute: 200 }), wrap(async (req) => {

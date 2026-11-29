@@ -69,7 +69,13 @@ for (let i = 0; i < cases.length; i += concurrency) {
 }
 process.stdout.write('\n');
 
-const summary = summarize(results, { ...meta, model: results.find((r) => r.model)?.model || null, avgLatencyMs: mode === 'rules' ? null : Math.round(ms / results.length), errors: results.filter((r) => r.error).length });
+const byGemini = results.filter((r) => String(r.parsedBy || '').startsWith('gemini')).length;
+const summary = summarize(results, { ...meta, model: results.find((r) => r.model)?.model || null, avgLatencyMs: mode === 'rules' ? null : Math.round(ms / results.length), errors: results.filter((r) => r.error).length, understoodByGemini: mode === 'rules' ? 0 : byGemini });
+// Never report a fallback run as a Gemini result.
+if (mode !== 'rules' && byGemini < results.length * 0.95) {
+  console.error(`\nNOT A VALID GEMINI RUN: Gemini understood only ${byGemini}/${results.length} cases (the rest fell back to the parser). Nothing was saved.`);
+  process.exit(2);
+}
 const outDir = path.join(DIR, 'results');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, `${mode}.json`), JSON.stringify({ summary, results }, null, 2));
