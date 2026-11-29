@@ -2,7 +2,8 @@
 //
 //   node eval/run.mjs                         rules only, in-process (no network)
 //   node eval/run.mjs --url=https://... --gemini   Gemini on the live server, text transcripts
-//   node eval/run.mjs --url=https://... --audio    Gemini on the live server, noisy audio voice notes
+//   node eval/run.mjs --url=https://... --audio    Gemini on the live server, noisy audio voice notes (macOS voices)
+//   node eval/run.mjs --url=https://... --audio --voices=google   same cases, Google Cloud natural voices (eval/make-audio-gcp.mjs)
 //                                                   (generate them first: node eval/make-audio.mjs)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +14,8 @@ import { scoreCase, summarize } from './score.mjs';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}`))?.split('=')[1] ?? (process.argv.includes(`--${name}`) ? true : undefined);
 const url = arg('url');
-const mode = arg('audio') ? 'gemini-audio' : arg('gemini') ? 'gemini-text' : 'rules';
+const voices = arg('voices') === 'google' ? 'google' : 'mac';
+const mode = arg('audio') ? (voices === 'google' ? 'gemini-audio-google' : 'gemini-audio') : arg('gemini') ? 'gemini-text' : 'rules';
 const limit = Number(arg('limit')) || Infinity;
 
 async function post(p, body) {
@@ -21,7 +23,7 @@ async function post(p, body) {
   for (let attempt = 0; attempt < 4; attempt++) {
     let res;
     try {
-      res = await fetch(url.replace(/\/$/, '') + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+      res = await fetch(url.replace(/\/$/, '') + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(90000) });
     } catch (e) { lastErr = e; await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
     if (res.status === 429 || res.status >= 500) { await new Promise((r) => setTimeout(r, 2000 * (attempt + 1))); continue; }
     const json = await res.json();
@@ -48,11 +50,12 @@ if (mode === 'rules') {
   meta.engine = 'Gemini on Vertex AI (text transcripts)';
 } else {
   if (!url) throw new Error('--url is required');
-  const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'audio', 'manifest.json'), 'utf8'));
+  var audioDir = voices === 'google' ? 'audio-gcp' : 'audio';
+  const manifest = JSON.parse(fs.readFileSync(path.join(DIR, audioDir, 'manifest.json'), 'utf8'));
   const byId = new Map(cases.map((c) => [c.id, c]));
   cases = manifest.files.map((f) => ({ ...byId.get(f.id), audioFile: f.file, mimeType: f.mimeType, noise: f.noise, speed: f.speed, voice: f.voice, kind: `${byId.get(f.id).kind}` }));
-  predict = async (c) => post('/api/eval/voice-note', { audio: fs.readFileSync(path.join(DIR, 'audio', c.audioFile)).toString('base64'), mimeType: c.mimeType });
-  meta.engine = 'Gemini on Vertex AI (noisy audio voice notes, OGG/Opus like WhatsApp)';
+  predict = async (c) => post('/api/eval/voice-note', { audio: fs.readFileSync(path.join(DIR, audioDir, c.audioFile)).toString('base64'), mimeType: c.mimeType });
+  meta.engine = `Gemini on Vertex AI (noisy audio voice notes, OGG/Opus like WhatsApp; ${voices === 'google' ? 'Google Cloud natural Indian voices' : 'macOS voices'})`;
   meta.audio = manifest.settings;
 }
 
@@ -73,7 +76,7 @@ for (let i = 0; i < cases.length; i += concurrency) {
 }
 process.stdout.write('\n');
 
-for (const r of results) if (!String(r.parsedBy || '').startsWith('gemini')) console.error(`  not Gemini: ${r.id} ${r.error || r.parsedBy || ''}`);
+if (mode !== 'rules') for (const r of results) if (!String(r.parsedBy || '').startsWith('gemini')) console.error(`  not Gemini: ${r.id} ${r.error || r.parsedBy || ''}`);
 const byGemini = results.filter((r) => String(r.parsedBy || '').startsWith('gemini')).length;
 const summary = summarize(results, { ...meta, model: results.find((r) => r.model)?.model || null, avgLatencyMs: mode === 'rules' ? null : Math.round(ms / results.length), errors: results.filter((r) => r.error).length, understoodByGemini: mode === 'rules' ? 0 : byGemini });
 // Never report a fallback run as a Gemini result.
@@ -87,7 +90,7 @@ fs.writeFileSync(path.join(outDir, `${mode}.json`), JSON.stringify({ summary, re
 
 // latest.json combines whatever modes have been run.
 const combined = {};
-for (const m of ['rules', 'gemini-text', 'gemini-audio']) {
+for (const m of ['rules', 'gemini-text', 'gemini-audio', 'gemini-audio-google']) {
   const f = path.join(outDir, `${m}.json`);
   if (fs.existsSync(f)) combined[m] = JSON.parse(fs.readFileSync(f, 'utf8')).summary;
 }

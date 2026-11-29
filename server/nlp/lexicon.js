@@ -13,7 +13,7 @@ export const NUMBER_WORDS = build([
   ['one ek ekh ondru onnu ondu', 1],
   ['two do doh don rendu rindu randu irandu eradu yeradu', 2],
   ['three teen tin tiin moonu munu mooru muru moru', 3],
-  ['four char chaar naalu nalu naalku nalku', 4],
+  ['four char chaar naalu nalu naalku nalku nalaku', 4],
   ['five paanch panch paanc panj paach anju aindhu aidu', 5],
   ['six chhe che chah chhah chheh chha chhey cheh chhai chhaha saha aaru', 6],
   ['seven saat sat ezhu elu yelu', 7],

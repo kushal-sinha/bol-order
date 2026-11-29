@@ -52,7 +52,7 @@
     <div class="fail-list" id="fails"></div>
   </div>
   <script>
-    const LABEL = { rules: 'Built-in Hinglish parser', 'gemini-text': 'Gemini · text transcripts', 'gemini-audio': 'Gemini · noisy audio voice notes' };
+    const LABEL = { rules: 'Built-in Hinglish parser', 'gemini-text': 'Gemini · text transcripts', 'gemini-audio': 'Gemini · noisy voice notes (Mac voices)', 'gemini-audio-google': 'Gemini · noisy voice notes (Google natural voices)' };
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     (async () => {
       const res = await fetch('/api/eval/results');
@@ -73,7 +73,7 @@
       }).join('');
       const audio = data['gemini-audio']?.audio;
       document.getElementById('method').innerHTML = `<b>How the test set is built.</b> ${data.rules?.cases || ''} orders: 25 hand-written real-world voice notes (Devanagari, Kannada script, Tamil and Marathi words, fractions like "dedh" and "paav", speech-to-text spellings like "chhah" and "anday", items the shop does not sell, small talk) plus 150 generated ones mixing Hinglish, Kannada and Tamil product names and numbers, fillers ("umm", "matlab"), and 35% "rapid" run-on speech with no "aur" between items. Generation is seeded, so every run uses the same set.
-        ${audio ? `<br><br><b>Audio.</b> Each audio case was synthesised with Indian voices (${esc(audio.voices.latin)}, ${esc(audio.voices.devanagari)}), sped up ${audio.conditions.map((c) => `${c.speed}×`).join('/')}, mixed with background noise at ${audio.conditions.map((c) => `${c.snrDb} dB SNR (${c.name})`).join(', ')}, and encoded as ${esc(audio.format)}. Gemini receives the audio itself, not a transcript.` : ''}`;
+        ${audio ? `<br><br><b>Audio.</b> The same 60 cases were synthesised twice: with macOS Indian voices (${esc(audio.voices.latin)}, ${esc(audio.voices.devanagari)}), which often mispronounce Hindi and Kannada words, and with Google Cloud Text-to-Speech natural Indian voices (Chirp 3 HD). Each was sped up ${audio.conditions.map((c) => `${c.speed}×`).join('/')}, mixed with background noise at ${audio.conditions.map((c) => `${c.snrDb} dB SNR (${c.name})`).join(', ')}, and encoded as ${esc(audio.format)}. Gemini receives the audio itself, not a transcript.` : ''}`;
       const kinds = new Set(modes.flatMap((m) => Object.keys(data[m].byKind)));
       document.getElementById('kinds').innerHTML = `<table><thead><tr><th>Kind</th>${modes.map((m) => `<th class="num">${LABEL[m]}</th>`).join('')}</tr></thead><tbody>${[...kinds].map((k) => `<tr><td>${esc(k)}</td>${modes.map((m) => { const v = data[m].byKind[k]; return `<td class="num">${v && v.autoRate != null ? `${v.autoRate}% <small style="color:var(--ink-3)">(${v.auto}/${v.items})</small>` : '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
       document.getElementById('fails').innerHTML = modes.map((m) => `<h3 style="margin:8px 0 0;font-size:14px">${LABEL[m]}: ${data[m].failures.length} case(s)</h3>` + data[m].failures.map((f) => `<div class="fail-item"><q>${esc(f.text)}</q>${f.transcript ? `<small>Gemini heard: “${esc(f.transcript)}”</small>` : ''}<div style="margin-top:6px">${f.items.map((i) => `<span class="pill-sm ${i.outcome}">${i.outcome}</span>${esc(i.productId)}${i.got != null ? ` (got ${i.got}, expected ${i.want})` : ''}`).join(' · ')}${f.extras.map((e) => ` <span class="pill-sm extra">extra</span>${esc(e.productId)}`).join('')}</div></div>`).join('')).join('');

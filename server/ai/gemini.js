@@ -34,7 +34,7 @@ ${ITEM_RULES}`;
 export class Gemini {
   constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview',
     location = process.env.GEMINI_LOCATION || 'global', project = process.env.GOOGLE_CLOUD_PROJECT,
-    useVertex = process.env.GEMINI_VERTEX, timeoutMs = 15000 } = {}) {
+    useVertex = process.env.GEMINI_VERTEX, timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 30000 } = {}) {
     this.apiKey = apiKey || '';
     this.model = model;
     this.location = location;
@@ -91,7 +91,16 @@ export class Gemini {
     return `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`;
   }
 
+  // Long or noisy voice notes sometimes take Gemini longer than usual: one retry for a
+  // timeout, rate limit or server error. Permission errors are not retried.
   async call(parts) {
+    try { return await this.callOnce(parts); } catch (e) {
+      if (!e.retryable) throw e;
+      return this.callOnce(parts);
+    }
+  }
+
+  async callOnce(parts) {
     this.stats.calls += 1;
     const headers = { 'content-type': 'application/json' };
     if (this.vertexReady) headers.authorization = `Bearer ${await this.accessToken()}`;
@@ -117,7 +126,7 @@ export class Gemini {
           this.blockedReason = `Gemini ${res.status}: ${(body.match(/"message":\s*"([^"]+)/) || [])[1] || body}`;
           this.blockedUntil = Date.now() + Number(process.env.GEMINI_RETRY_MS || 3 * 60 * 1000);
         }
-        throw new Error(`Gemini ${res.status}: ${body.slice(0, 160)}`);
+        throw Object.assign(new Error(`Gemini ${res.status}: ${body.slice(0, 160)}`), { retryable: res.status === 429 || res.status >= 500 });
       }
       const data = await res.json();
       const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '{}';
@@ -130,6 +139,7 @@ export class Gemini {
     } catch (e) {
       this.stats.failed += 1;
       this.lastError = String(e.message || e);
+      if (e.name === 'TimeoutError' || e.name === 'AbortError') e.retryable = true;
       throw e;
     }
   }

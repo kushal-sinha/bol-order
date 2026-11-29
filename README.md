@@ -16,14 +16,16 @@
 
 | Test | Cases | Auto-matched (target 90%) | Silent errors | Avg time |
 |---|---|---|---|---|
-| Built-in Hinglish parser, no AI | 175 typed orders | **97.9%** | 0.7% | instant |
-| Gemini, text transcripts | 175 typed orders | **98.4%** | 0.5% | 3.3 s |
-| Gemini, noisy voice notes (OGG/Opus, sped up, street/home noise) | 60 voice notes | **76.3%**, below target | 8.2% | 4.4 s |
+| Built-in Hinglish parser, no AI | 175 typed orders | **97.9%** | 0.9% | instant |
+| Gemini, text transcripts | 175 typed orders | **98.6%** | 0.2% | 3.4 s |
+| **Gemini, noisy voice notes, Google Cloud natural Indian voices** | 60 voice notes | **92.1%** ✓ | 5.2% | 4.9 s |
+| Gemini, noisy voice notes, macOS voices | same 60 | 79.1%, below target | 11.3% | 5.2 s |
 
 "Auto-matched" means the right product and quantity went on the bill with no question to the owner. A "silent error" is a wrong line added without asking, the costly kind.
 
-**Being honest about the audio number.** The 60 voice notes are synthetic: macOS text-to-speech voices (en-IN and hi-IN) reading code-switched Hinglish and Kannada, then sped up and mixed with noise. These voices often mispronounce Indian words ("aath kilo" comes out close to "ek kilo", "akki" is heard as "Horlicks"), and most misses come from that, not from matching. The next step is the same test with real recorded WhatsApp voice notes from shop customers. Every voice order still goes to the shop owner for approval before a bill is sent, so a mishearing is caught there.
+**How the voice notes are made.** The same 60 code-switched orders (Hinglish, Kannada and Tamil words, fillers, rapid run-on speech) are spoken by text-to-speech, sped up 1.1–1.25×, mixed with background noise (quiet room 25 dB SNR, home 12 dB, street 6 dB) and encoded as OGG/Opus, the WhatsApp voice-note format. Gemini receives the audio itself. With Google Cloud's natural Indian voices (Chirp 3 HD, `eval/make-audio-gcp.mjs`): quiet 94.1%, home 90.0%, street 91.7%.
 
+**Why two voice sets.** The macOS voices often mispronounce Indian words ("aath kilo" comes out close to "ek kilo", "akki" sounds like "Horlicks"), so a person would mishear them too. They are kept as a harder stress test. Neither set is a real customer: the next step is the same test with recorded WhatsApp voice notes from shop customers. Every voice order still goes to the shop owner for approval before a bill is sent, so a mishearing is caught there.
 
 ## Architecture on Google Cloud
 
@@ -49,7 +51,9 @@ flowchart LR
 node eval/run.mjs                                  # built-in parser, in-process
 node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --gemini      # Gemini, text transcripts
 node eval/make-audio.mjs 60                        # make noisy voice notes (macOS voices + ffmpeg)
-node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --audio       # Gemini, noisy audio
+node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --audio       # Gemini, noisy audio (macOS voices)
+node eval/make-audio-gcp.mjs                       # same cases with Google Cloud natural voices
+node eval/run.mjs --url=https://bol-order-842489322767.asia-south1.run.app --audio --voices=google
 ```
 
 ## Deploy your own copy

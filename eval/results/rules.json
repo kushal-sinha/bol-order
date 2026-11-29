@@ -1,11 +1,12 @@
 {
   "summary": {
     "mode": "rules",
-    "at": "2026-11-29T11:50:35.170Z",
+    "at": "2026-11-29T13:14:28.031Z",
     "engine": "Built-in Hinglish parser (no AI)",
     "model": null,
     "avgLatencyMs": null,
     "errors": 0,
+    "understoodByGemini": 0,
     "cases": 175,
     "goldItems": 438,
     "autoMatchRate": 97.9,
@@ -14,12 +15,12 @@
     "outcomes": {
       "auto": 429,
       "asked": 5,
-      "wrongQty": 3,
-      "missed": 1,
+      "wrongQty": 4,
+      "missed": 0,
       "extra": 0
     },
-    "silentErrors": 3,
-    "silentErrorRate": 0.7,
+    "silentErrors": 4,
+    "silentErrorRate": 0.9,
     "byKind": {
       "reference": {
         "cases": 1,
@@ -223,8 +224,10 @@
         "items": [
           {
             "productId": "fortune-sunflower",
-            "outcome": "missed",
-            "want": 2000
+            "outcome": "wrongQty",
+            "want": 2000,
+            "got": 1000,
+            "silent": true
           },
           {
             "productId": "sugar",
@@ -4394,8 +4397,10 @@
         },
         {
           "productId": "fortune-sunflower",
-          "outcome": "missed",
-          "want": 2000
+          "outcome": "wrongQty",
+          "want": 2000,
+          "got": 1000,
+          "silent": true
         },
         {
           "productId": "sugar",

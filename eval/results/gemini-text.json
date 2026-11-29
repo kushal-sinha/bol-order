@@ -1,26 +1,26 @@
 {
   "summary": {
     "mode": "gemini-text",
-    "at": "2026-11-29T12:49:40.061Z",
+    "at": "2026-11-29T13:23:19.004Z",
     "engine": "Gemini on Vertex AI (text transcripts)",
     "model": "gemini-3-flash-preview",
-    "avgLatencyMs": 3302,
+    "avgLatencyMs": 3413,
     "errors": 0,
     "understoodByGemini": 174,
     "cases": 175,
     "goldItems": 438,
-    "autoMatchRate": 98.4,
+    "autoMatchRate": 98.6,
     "target": 90,
     "meetsTarget": true,
     "outcomes": {
-      "auto": 431,
+      "auto": 432,
       "asked": 5,
-      "wrongQty": 2,
+      "wrongQty": 1,
       "missed": 0,
       "extra": 0
     },
-    "silentErrors": 2,
-    "silentErrorRate": 0.5,
+    "silentErrors": 1,
+    "silentErrorRate": 0.2,
     "byKind": {
       "reference": {
         "cases": 1,
@@ -61,8 +61,8 @@
       "rapid": {
         "cases": 54,
         "items": 143,
-        "auto": 138,
-        "autoRate": 96.5
+        "auto": 139,
+        "autoRate": 97.2
       },
       "tamil-mix": {
         "cases": 1,
@@ -161,21 +161,6 @@
             "want": 1000,
             "got": 1000,
             "silent": false
-          }
-        ],
-        "extras": []
-      },
-      {
-        "id": "gen-110",
-        "kind": "rapid",
-        "text": "three paket parle g do tata chai one salt panch ltr sun oil de do bhaiya",
-        "items": [
-          {
-            "productId": "tata-tea",
-            "outcome": "wrongQty",
-            "want": 500,
-            "got": 250,
-            "silent": true
           }
         ],
         "extras": []
@@ -3869,10 +3854,10 @@
         },
         {
           "productId": "tata-tea",
-          "outcome": "wrongQty",
+          "outcome": "auto",
           "want": 500,
-          "got": 250,
-          "silent": true
+          "got": 500,
+          "silent": false
         },
         {
           "productId": "tata-salt",
