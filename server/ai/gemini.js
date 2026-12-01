@@ -4,6 +4,7 @@
 //   2. Gemini API key (GEMINI_API_KEY), for local development.
 // If neither is available, Gemini is off and the rule-based Hinglish parser is used.
 // Gemini only *understands* speech. Matching, pack planning and prices stay in code.
+import { execFileSync } from 'node:child_process';
 import { UNIT_WORDS } from '../nlp/lexicon.js';
 import { canon } from '../nlp/normalize.js';
 
@@ -70,7 +71,12 @@ export class Gemini {
   }
   get backend() { return this.vertexReady ? 'vertex' : this.apiKey ? 'api-key' : 'off'; }
 
+  // Local development only (GEMINI_USE_GCLOUD=true): use your own gcloud login instead of
+  // the Cloud Run metadata server, so Vertex AI features can be tried on a laptop.
+  get useGcloud() { return process.env.GEMINI_USE_GCLOUD === 'true' && !process.env.K_SERVICE; }
+
   async metadata(path) {
+    if (this.useGcloud && path === 'project/project-id') return execFileSync('gcloud', ['config', 'get-value', 'project']).toString().trim();
     const res = await fetch(`${METADATA}/${path}`, { headers: { 'Metadata-Flavor': 'Google' }, signal: AbortSignal.timeout(2000) });
     if (!res.ok) throw new Error(`metadata ${res.status}`);
     return res.text();
@@ -78,6 +84,10 @@ export class Gemini {
 
   async accessToken() {
     if (this.token && this.token.expires > Date.now() + 60_000) return this.token.value;
+    if (this.useGcloud) {
+      this.token = { value: execFileSync('gcloud', ['auth', 'print-access-token']).toString().trim(), expires: Date.now() + 30 * 60 * 1000 };
+      return this.token.value;
+    }
     const json = JSON.parse(await this.metadata('instance/service-accounts/default/token'));
     this.token = { value: json.access_token, expires: Date.now() + json.expires_in * 1000 };
     return this.token.value;

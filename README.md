@@ -2,7 +2,23 @@
 
 **Voice orders for India's kirana stores, understood by Gemini.** A customer sends a WhatsApp-style voice note in Hinglish, Kannada or Hindi. Gemini on Vertex AI hears it, Bol Order matches every item to the shop's own catalogue and prices it in code, the owner approves by voice, and the customer gets a UPI payment link. The order is marked paid by a **verified webhook**, not by hand.
 
-**Live:** https://bol-order-842489322767.asia-south1.run.app · **Accuracy report:** https://bol-order-842489322767.asia-south1.run.app/eval.html
+**Live:** https://bol-order-842489322767.asia-south1.run.app · **Accuracy report:** https://bol-order-842489322767.asia-south1.run.app/eval.html · **Demo video:** https://youtu.be/TIBMn4r084g · **Build journey:** https://x.com/kushalsinha851/status/2127817182885335522
+
+Built for **Build with Google Gemini** (Hack2skill), problem statement **Customer & Frontline Voice Agents**, by team Bol Bachchan Labs.
+
+## Talk live: a real-time voice agent (Gemini Live API)
+
+Tap **Talk live** in the customer chat and just talk to the shop. This is a real-time, voice-to-voice conversation using the **Gemini Live API** on Vertex AI (`gemini-live-2.5-flash-native-audio`):
+
+- **Natural turn-taking and interruptions.** The browser streams 16 kHz microphone audio; Gemini answers in its own voice. Talk over it and it stops at once (shown as *Interrupted ✋*).
+- **Code-switched and noisy speech.** Hinglish, Hindi, Kannada and Tamil words in one sentence, from a noisy street.
+- **Action-oriented agent, grounded in the shop's knowledge.** Gemini calls tools instead of guessing: `update_order` (catalogue search, pack planning and prices in code), `look_up_product` (price and stock), `finish_order`, `hand_off_to_shopkeeper` (credit, discounts, complaints).
+- **Human in control.** The agent can build the order but cannot send a bill: the shop owner approves every bill before the UPI payment link goes out.
+- **Visible response latency.** Each reply shows how long it took from the moment the customer stopped speaking (about 2 to 3 s including the catalogue lookup, measured with `scripts/live-test.mjs`).
+
+```bash
+node scripts/live-test.mjs https://bol-order-842489322767.asia-south1.run.app   # streams real noisy voice notes into a live call
+```
 
 ## What the judges asked for, and where it is
 
@@ -42,6 +58,7 @@ flowchart LR
 
 - **Cloud Run** (asia-south1, Mumbai) runs the app from this repo's Dockerfile, built by **Cloud Build** from source (`deploy/cloudrun.sh`).
 - **Gemini on Vertex AI** (`gemini-3-flash-preview`, global endpoint). The app authenticates with the Cloud Run **service account** through the metadata server: there is no API key anywhere. One multimodal call turns a voice note into a transcript and structured items.
+- **Gemini Live API on Vertex AI** (`gemini-live-2.5-flash-native-audio`, us-central1) for *Talk live*: the browser talks to Cloud Run over a WebSocket (`/api/live`), and Cloud Run relays audio to Gemini Live with the same service-account token, running the order tools when Gemini calls them.
 - **Gemini understands; code decides.** Matching, quantities, pack planning and every rupee are computed in code. If Gemini is unavailable, the built-in Hinglish parser takes over.
 - **Payments:** set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (test mode works) to use Razorpay Payment Links; otherwise the built-in test gateway hosts the pay page and delivers Razorpay-shaped, HMAC-signed webhooks.
 
@@ -70,9 +87,9 @@ MODEL=gemini-3-flash-preview bash deploy/cloudrun.sh
 
 **Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 
-**Demo video (2:44):** https://youtu.be/Xv8YFmN-d6Q
+**Demo video:** https://youtu.be/TIBMn4r084g
 
-Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**. The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
+The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
 
 ```
 Customer: "Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do"

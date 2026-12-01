@@ -8,6 +8,7 @@ import { SearchService } from './search/service.js';
 import { Gemini } from './ai/gemini.js';
 import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
 import { PaymentService, renderPayPage } from './payments/service.js';
+import { attachLive } from './ai/live.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -207,6 +208,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.env.PORT) || 3000;
-  const { app, ai, payments } = await createApp();
-  app.listen(port, '0.0.0.0', () => console.log(`Bol Order running on http://localhost:${port} · Gemini: ${ai.backend || 'off'} · payments: ${payments.provider}`));
+  const { app, ai, payments, engine, search, store } = await createApp();
+  const server = app.listen(port, '0.0.0.0', () => console.log(`Bol Order running on http://localhost:${port} · Gemini: ${ai.backend || 'off'} · payments: ${payments.provider}`));
+  attachLive(server, { ai, engine, search, store });
 }

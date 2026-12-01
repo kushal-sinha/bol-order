@@ -49,8 +49,12 @@
         <div class="avatar">SK</div>
         <div class="chat-title">
           <strong id="chatShop">Sharma Kirana Store</strong>
-          <span>Customer view · WhatsApp-style chat</span>
+          <span>Customer view · WhatsApp-style chat <b class="latency" id="latency" hidden></b></span>
         </div>
+        <button class="live-btn" id="liveBtn" type="button" title="Talk to the shop in real time with Gemini Live">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+          <span>Talk live</span>
+        </button>
         <label class="tts" title="Read the shop's replies aloud">
           <input type="checkbox" id="ttsToggle" checked />
           <span>Speak replies</span>
@@ -74,6 +78,20 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </form>
+      <div class="live-panel" id="livePanel" hidden aria-live="polite">
+        <div class="live-top">
+          <span class="live-dot"></span>
+          <div class="live-title"><strong>Live call · Gemini Live</strong><span id="liveStatus">Connecting…</span></div>
+          <div class="live-who"><span class="who" id="whoYou">You</span><span class="who" id="whoAgent">Shop</span></div>
+        </div>
+        <div class="live-captions" id="liveCaptions"></div>
+        <div class="live-chips" id="liveChips"></div>
+        <div class="live-actions">
+          <button class="btn small" id="liveDone" type="button">Bas, order bhej do</button>
+          <button class="btn small danger" id="liveEnd" type="button">End call</button>
+        </div>
+        <p class="live-hint">Speak in any language. Talk over the shop to interrupt it. Headphones work best.</p>
+      </div>
       <div class="listening" id="listening" hidden>
         <div class="pulse"><span></span><span></span><span></span></div>
         <div class="listening-text">

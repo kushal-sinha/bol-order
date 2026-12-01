@@ -1,4 +1,5 @@
 import { SpeechInput, RecorderInput, speechSupported, recorderSupported, speak } from './voice.js';
+import { LiveCall, liveSupported } from './live.js';
 
 // ---------- tiny DOM helper (text is always inserted as text, never as HTML) ----------
 function h(tag, props, ...kids) {
@@ -70,7 +71,8 @@ const stampOf = (s) => `${s.thread.length}|${s.orders.map((o) => `${o.id}:${o.up
 async function sendCustomer(text, source = 'text') {
   if (!text.trim() || ui.busy) return;
   ui.busy = true;
-  try { setState(await api('/api/customer/message', { text, source })); }
+  const t0 = performance.now();
+  try { setState(await api('/api/customer/message', { text, source })); showLatency(performance.now() - t0, 'reply'); }
   catch (e) { toast(e.message, 'error'); }
   finally { ui.busy = false; }
 }
@@ -115,8 +117,10 @@ function startCustomerVoice() {
         if (!payload) { setState(await api('/api/customer/unclear', {})); return; }
         try {
           toast('Gemini is listening to the voice note…');
+          const t0 = performance.now();
           const r = await api('/api/customer/voice-note', payload);
           setState(r.state);
+          showLatency(performance.now() - t0, 'Gemini heard the voice note in');
         } catch (e) { toast(e.message, 'error'); }
       },
     });
@@ -237,7 +241,7 @@ function renderChat() {
   // Read new shop replies aloud.
   const fresh = thread.slice(ui.spokenUpTo).filter((m) => m.from === 'shop');
   ui.spokenUpTo = thread.length;
-  if (fresh.length && ui.interacted) {
+  if (fresh.length && ui.interacted && !ui.live) {
     const parts = fresh.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.kind === 'bill' ? m.text : m.text));
     speak(parts.join(' '), $('ttsToggle').checked);
   }
@@ -303,7 +307,7 @@ function renderDetail(o) {
 
   const parts = [
     h('div', { class: 'detail-head' },
-      h('div', null, h('h2', null, `Order ${o.code}`), h('div', { class: 'muted' }, `${o.customer.name} · ${o.customer.area} · ${time(o.createdAt)} · parsed by ${o.parsedBy === 'gemini' ? 'Gemini' : 'Hinglish rules'}`)),
+      h('div', null, h('h2', null, `Order ${o.code}`), h('div', { class: 'muted' }, `${o.customer.name} · ${o.customer.area} · ${time(o.createdAt)} · parsed by ${({ gemini: 'Gemini', 'gemini-audio': 'Gemini (voice note)', 'gemini-live': 'Gemini Live (call)' })[o.parsedBy] || 'Hinglish rules'}`)),
       h('span', { class: `pill ${o.status}` }, o.status === 'draft' ? 'To confirm' : o.status === 'confirmed' ? 'Bill sent' : 'Paid')),
     said, lines, ...notices,
   ];
@@ -509,6 +513,77 @@ function setView(view) {
   $('tabOwner').setAttribute('aria-selected', String(view === 'owner'));
 }
 
+// ---------- response latency ----------
+function showLatency(ms, label = 'reply') {
+  const el = $('latency');
+  el.hidden = false;
+  el.textContent = `${label === 'reply' ? 'Reply in' : label} ${(ms / 1000).toFixed(1)} s`;
+}
+
+// ---------- live talk mode (Gemini Live) ----------
+let live = null;
+function liveCaption(kind, text) {
+  const box = $('liveCaptions');
+  let last = box.lastElementChild;
+  if (!last || last.dataset.kind !== kind) {
+    last = h('div', { class: `cap ${kind}` }, h('b', null, kind === 'you' ? 'You' : 'Shop (Gemini)'), h('span', null, ''));
+    last.dataset.kind = kind;
+    box.append(last);
+    while (box.children.length > 6) box.firstElementChild.remove();
+  }
+  last.lastElementChild.textContent += text;
+  box.scrollTop = box.scrollHeight;
+}
+function liveChip(cls, text) {
+  const box = $('liveChips');
+  box.append(h('span', { class: `chip ${cls}` }, text));
+  while (box.children.length > 8) box.firstElementChild.remove();
+}
+const TOOL_LABEL = { update_order: 'Updated order from catalogue', look_up_product: 'Checked catalogue', finish_order: 'Sent to shopkeeper', hand_off_to_shopkeeper: 'Handed to Sharma ji' };
+async function startLive() {
+  if (live?.active) return stopLive();
+  if (!liveSupported()) { toast('Live talk needs Chrome, Edge or Safari with a microphone.'); return; }
+  if (ui.state?.status.ai.backend !== 'vertex') { toast('Live talk runs on the Cloud Run deployment (Gemini on Vertex AI).', 'error'); return; }
+  ui.interacted = true;
+  ui.live = true;
+  speechSynthesis?.cancel?.();
+  $('liveCaptions').replaceChildren();
+  $('liveChips').replaceChildren();
+  $('livePanel').hidden = false;
+  $('customer').classList.add('in-call');
+  $('liveBtn').classList.add('on');
+  $('liveBtn').lastElementChild.textContent = 'End call';
+  live = new LiveCall({
+    onEvent: async (e) => {
+      if (e.type === 'status') $('liveStatus').textContent = e.text;
+      if (e.type === 'ready') liveChip('', `${e.model} · ${e.location}`);
+      if (e.type === 'you') $('whoYou').classList.toggle('on', e.on);
+      if (e.type === 'agent') { $('whoAgent').classList.toggle('on', e.on); $('liveStatus').textContent = e.on ? 'Shop is speaking… talk to interrupt' : 'Listening…'; }
+      if (e.type === 'heard') liveCaption('you', e.text);
+      if (e.type === 'said') liveCaption('agent', e.text);
+      if (e.type === 'latency') { liveChip('lat', `Reply in ${(e.ms / 1000).toFixed(1)} s`); showLatency(e.ms, 'Live reply in'); }
+      if (e.type === 'interrupted') liveChip('int', 'Interrupted ✋');
+      if (e.type === 'tool') liveChip('tool', `${TOOL_LABEL[e.name] || e.name} · ${e.ms} ms`);
+      if (e.type === 'state') { try { const s = await api('/api/state'); ui.spokenUpTo = s.thread.length; setState(s); } catch {} }
+      if (e.type === 'error') toast(e.text || e.message, 'error');
+      if (e.type === 'ended') toast(e.reason);
+      if (e.type === 'stopped') endLiveUi();
+    },
+  });
+  try { await live.start(); } catch (err) { toast(`Microphone: ${err.message}`, 'error'); live.stop(); }
+}
+function stopLive() { live?.stop('Call ended'); }
+function endLiveUi() {
+  ui.live = false;
+  $('customer').classList.remove('in-call');
+  $('liveBtn').classList.remove('on');
+  $('liveBtn').lastElementChild.textContent = 'Talk live';
+  $('liveStatus').textContent = 'Call ended';
+  $('whoYou').classList.remove('on'); $('whoAgent').classList.remove('on');
+  setTimeout(() => { if (!ui.live) $('livePanel').hidden = true; }, 6000);
+  api('/api/state').then((s) => { ui.spokenUpTo = s.thread.length; setState(s); }).catch(() => {});
+}
+
 async function boot() {
   renderSuggestions();
   setView('customer');
@@ -524,6 +599,9 @@ async function boot() {
   });
   bindHoldToTalk($('mic'), () => { ui.interacted = true; startCustomerVoice(); }, stopCustomerVoice, () => Boolean(customerVoice?.active));
   $('stopListening').onclick = stopCustomerVoice;
+  $('liveBtn').onclick = startLive;
+  $('liveEnd').onclick = stopLive;
+  $('liveDone').onclick = () => live?.sendText('Bas itna hi, order bhej do.');
   $('resetBtn').onclick = async () => {
     if (!confirm('Clear all orders and messages, and restore the sample catalogue?')) return;
     ui.selected = null; ui.ownerNotes = []; ui.catPreview = []; ui.spokenUpTo = 0; ui.searchRes = null;

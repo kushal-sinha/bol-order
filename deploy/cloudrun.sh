@@ -19,7 +19,7 @@ done
 SECRET="$(openssl rand -hex 24)"
 
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --allow-unauthenticated \
-  --max-instances 1 --min-instances 0 --memory 512Mi --cpu 1 --timeout 120 \
+  --max-instances 1 --min-instances 0 --memory 512Mi --cpu 1 --timeout 900 \
   --set-env-vars "GEMINI_MODEL=${MODEL},GEMINI_LOCATION=global,GEMINI_VERTEX=true,DATA_DIR=/tmp/bol-data,SANDBOX_WEBHOOK_SECRET=${SECRET}" \
   --quiet
 
