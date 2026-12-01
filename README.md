@@ -2,7 +2,7 @@
 
 **Voice orders for India's kirana stores, understood by Gemini.** A customer sends a WhatsApp-style voice note in Hinglish, Kannada or Hindi. Gemini on Vertex AI hears it, Bol Order matches every item to the shop's own catalogue and prices it in code, the owner approves by voice, and the customer gets a UPI payment link. The order is marked paid by a **verified webhook**, not by hand.
 
-**Live:** https://bol-order-842489322767.asia-south1.run.app · **Accuracy report:** https://bol-order-842489322767.asia-south1.run.app/eval.html · **Demo video:** https://youtu.be/TIBMn4r084g · **Build journey:** https://x.com/kushalsinha851/status/2127817182885335522
+**Live:** https://bol-order-842489322767.asia-south1.run.app · **Accuracy report:** https://bol-order-842489322767.asia-south1.run.app/eval.html · **Demo video:** https://youtu.be/UmiSHL1ADiQ · **Build journey:** https://x.com/kushalsinha851/status/2127817182885335522
 
 Built for **Build with Google Gemini** (Hack2skill), problem statement **Customer & Frontline Voice Agents**, by team Bol Bachchan Labs.
 
@@ -87,7 +87,7 @@ MODEL=gemini-3-flash-preview bash deploy/cloudrun.sh
 
 **Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 
-**Demo video:** https://youtu.be/TIBMn4r084g
+**Demo video:** https://youtu.be/UmiSHL1ADiQ
 
 The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
 
