@@ -8,7 +8,7 @@ import { SearchService } from './search/service.js';
 import { Gemini } from './ai/gemini.js';
 import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
 import { PaymentService, renderPayPage } from './payments/service.js';
-import { attachLive } from './ai/live.js';
+import { attachLive, LiveTools, liveAvailable } from './ai/live.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -76,6 +76,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     const st = ai.status ? ai.status() : { gemini: Boolean(ai.enabled), model: ai.model || null };
     return {
       ...st,
+      live: liveAvailable(ai),
       detail: st.gemini
         ? `Gemini ${st.model} via ${st.backend === 'vertex' ? `Vertex AI (${st.location})` : 'API key'}`
         : st.blocked ? `Gemini unavailable (${st.blocked}): using the built-in Hinglish parser`
@@ -105,6 +106,9 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     await engine.customerSays(text, { source });
     return publicState();
   }));
+  // Hands-free calls (no Gemini) end with "bas, order bhej do": send the draft to the owner.
+  const liveTools = new LiveTools({ engine, search, store });
+  app.post('/api/customer/finish', wrap(async () => ({ result: (await liveTools.call('finish_order')).result, state: publicState() })));
   app.post('/api/customer/unclear', wrap(() => { engine.customerUnclear(); return publicState(); }));
 
   app.post('/api/customer/voice-note', rateLimit(), wrap(async (req) => {

@@ -36,7 +36,8 @@ export class Gemini {
   constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview',
     location = process.env.GEMINI_LOCATION || 'global', project = process.env.GOOGLE_CLOUD_PROJECT,
     useVertex = process.env.GEMINI_VERTEX, timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 30000 } = {}) {
-    this.apiKey = apiKey || '';
+    // A placeholder copied from .env.example ("your-gemini-api-key-here") counts as no key.
+    this.apiKey = apiKey && !/^your-/i.test(apiKey) ? apiKey : '';
     this.model = model;
     this.location = location;
     this.project = project || '';

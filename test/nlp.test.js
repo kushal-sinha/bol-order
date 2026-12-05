@@ -89,3 +89,10 @@ test('normalisation collapses spelling variants', () => {
   assert.ok(phraseSimilarity('surf exel', 'surf excel') > 0.8);
   assert.ok(phraseSimilarity('paneer', 'aashirvaad atta') < 0.6);
 });
+
+test('"nahi nahi, chawal ek kilo hi" corrects the quantity instead of removing', async () => {
+  const { detectIntent } = await import('../server/nlp/parse.js');
+  assert.equal(detectIntent('nahi nahi chawal ek kilo hi'), 'items');
+  assert.equal(detectIntent('oil nahi chahiye'), 'remove');
+  assert.equal(detectIntent('nahi'), 'no');
+});

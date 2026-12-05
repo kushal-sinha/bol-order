@@ -332,7 +332,9 @@ export class BolEngine {
       }
     }
 
-    const extracted = given?.length ? { segs: given, by: givenBy || 'gemini' } : await this.extract(t);
+    // "nahi nahi, chawal ek kilo hi": the leading "no, no" is a correction marker, not part of the item.
+    const forItems = intent === 'items' ? t.replace(/^(\s*(nahi|nahin|nai|no|na)\b[\s,!.]*)+/i, '') || t : t;
+    const extracted = given?.length ? { segs: given, by: givenBy || 'gemini' } : await this.extract(forItems);
     const by = extracted.by;
     const segs = await this.segmentByCatalogue(extracted.segs);
     const mode = quantityMode(t);

@@ -154,7 +154,10 @@ export function detectIntent(text) {
   if (meaningful.length && meaningful.length <= 3 && meaningful.every((t) => NO.has(t))) return 'no';
   const hasRemove = toks.some((t) => REMOVE_WORDS.has(t)) || /nahi chahiye|nahin chahiye|mat bhej|mat bhejo/.test(toks.join(' '));
   const hasSet = toks.some((t) => SET_WORDS.has(t));
-  if (hasRemove && !toks.some((t, i) => readNumber(toks, i))) return 'remove';
+  const hasNumber = toks.some((t, i) => readNumber(toks, i));
+  // "nahi nahi, chawal ek kilo hi" is a correction of the quantity, not a removal.
+  if (hasNumber && NO.has(toks[0]) && !/chahiye|mat bhej|hata|remove|cancel/.test(toks.join(' '))) return 'items';
+  if (hasRemove && !hasNumber) return 'remove';
   if (hasRemove && /nahi|nahin|mat/.test(toks.join(' ')) && !hasSet) return 'remove';
   return 'items';
 }

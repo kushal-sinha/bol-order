@@ -10,7 +10,11 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { Gemini } from './gemini.js';
 
-const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-live-2.5-flash-native-audio';
+// Vertex AI and the Gemini API (API key from Google AI Studio) name the native-audio Live model differently.
+const VERTEX_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-live-2.5-flash-native-audio';
+const KEY_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-2.5-flash-native-audio-preview-09-2025';
+/** True when Gemini Live can be used: Vertex AI credentials or a Gemini API key. */
+export const liveAvailable = (ai) => Boolean(ai?.enabled && (ai.vertexReady || ai.apiKey));
 const LIVE_LOCATION = process.env.GEMINI_LIVE_LOCATION || 'us-central1';
 const MAX_SESSION_MS = Number(process.env.LIVE_MAX_SESSION_MS) || 4 * 60 * 1000;
 const MAX_SESSIONS = Number(process.env.LIVE_MAX_SESSIONS) || 3;
@@ -150,7 +154,10 @@ export function attachLive(server, { ai, engine, search, store }) {
 
   wss.on('connection', async (client) => {
     const send = (m) => { if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(m)); };
-    if (!ai?.vertexReady) { send({ type: 'error', message: 'Live talk needs Gemini on Vertex AI (it runs on the Cloud Run deployment).' }); return client.close(); }
+    if (!liveAvailable(ai)) { send({ type: 'error', message: 'Gemini Live needs GEMINI_API_KEY (or Vertex AI). Without a key, Talk live uses the browser\'s hands-free mode.' }); return client.close(); }
+    const vertex = Boolean(ai.vertexReady);
+    const LIVE_MODEL = vertex ? VERTEX_LIVE_MODEL : KEY_LIVE_MODEL;
+    const where = vertex ? LIVE_LOCATION : 'Gemini API';
     if (active >= MAX_SESSIONS) { send({ type: 'error', message: 'Too many live calls right now. Try again in a minute.' }); return client.close(); }
     active += 1;
 
@@ -165,9 +172,13 @@ export function attachLive(server, { ai, engine, search, store }) {
     client.on('close', () => { clearTimeout(timer); active -= 1; try { upstream?.close(); } catch {} });
 
     try {
-      const token = await ai.accessToken();
-      const host = `${LIVE_LOCATION}-aiplatform.googleapis.com`;
-      upstream = new WebSocket(`wss://${host}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`, { headers: { Authorization: `Bearer ${token}` } });
+      if (vertex) {
+        const token = await ai.accessToken();
+        const host = `${LIVE_LOCATION}-aiplatform.googleapis.com`;
+        upstream = new WebSocket(`wss://${host}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`, { headers: { Authorization: `Bearer ${token}` } });
+      } else {
+        upstream = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(ai.apiKey)}`);
+      }
     } catch (e) {
       send({ type: 'error', message: `Could not start Gemini Live: ${e.message}` });
       return end();
@@ -176,7 +187,7 @@ export function attachLive(server, { ai, engine, search, store }) {
     upstream.on('open', () => {
       upstream.send(JSON.stringify({
         setup: {
-          model: `projects/${ai.project}/locations/${LIVE_LOCATION}/publishers/google/models/${LIVE_MODEL}`,
+          model: vertex ? `projects/${ai.project}/locations/${LIVE_LOCATION}/publishers/google/models/${LIVE_MODEL}` : `models/${LIVE_MODEL}`,
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.GEMINI_LIVE_VOICE || 'Puck' } } },
@@ -196,7 +207,7 @@ export function attachLive(server, { ai, engine, search, store }) {
     upstream.on('message', async (raw) => {
       let msg;
       try { msg = JSON.parse(raw.toString()); } catch { return; }
-      if (msg.setupComplete) return send({ type: 'ready', model: LIVE_MODEL, location: LIVE_LOCATION });
+      if (msg.setupComplete) return send({ type: 'ready', model: LIVE_MODEL, location: where });
       const sc = msg.serverContent;
       if (sc) {
         if (sc.interrupted) send({ type: 'interrupted' });

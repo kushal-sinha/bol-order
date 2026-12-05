@@ -1,5 +1,6 @@
 import { SpeechInput, RecorderInput, speechSupported, recorderSupported, speak } from './voice.js';
 import { LiveCall, liveSupported } from './live.js';
+import { HandsFreeCall, handsFreeSupported } from './handsfree.js';
 
 // ---------- tiny DOM helper (text is always inserted as text, never as HTML) ----------
 function h(tag, props, ...kids) {
@@ -242,9 +243,13 @@ function renderChat() {
   const fresh = thread.slice(ui.spokenUpTo).filter((m) => m.from === 'shop');
   ui.spokenUpTo = thread.length;
   if (fresh.length && ui.interacted && !ui.live) {
-    const parts = fresh.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.kind === 'bill' ? m.text : m.text));
-    speak(parts.join(' '), $('ttsToggle').checked);
+    speak(replyText(fresh), $('ttsToggle').checked);
   }
+}
+
+/** What the shop says aloud for a batch of new shop messages. */
+function replyText(msgs) {
+  return msgs.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.text)).join(' ');
 }
 
 function renderSuggestions() {
@@ -514,10 +519,11 @@ function setView(view) {
 }
 
 // ---------- response latency ----------
+const fmtMs = (ms) => (ms < 1000 ? `${Math.max(1, Math.round(ms))} ms` : `${(ms / 1000).toFixed(1)} s`);
 function showLatency(ms, label = 'reply') {
   const el = $('latency');
   el.hidden = false;
-  el.textContent = `${label === 'reply' ? 'Reply in' : label} ${(ms / 1000).toFixed(1)} s`;
+  el.textContent = `${label === 'reply' ? 'Reply in' : label} ${fmtMs(ms)}`;
 }
 
 // ---------- live talk mode (Gemini Live) ----------
@@ -526,7 +532,7 @@ function liveCaption(kind, text) {
   const box = $('liveCaptions');
   let last = box.lastElementChild;
   if (!last || last.dataset.kind !== kind) {
-    last = h('div', { class: `cap ${kind}` }, h('b', null, kind === 'you' ? 'You' : 'Shop (Gemini)'), h('span', null, ''));
+    last = h('div', { class: `cap ${kind}` }, h('b', null, kind === 'you' ? 'You' : ui.liveMode === 'handsfree' ? 'Shop' : 'Shop (Gemini)'), h('span', null, ''));
     last.dataset.kind = kind;
     box.append(last);
     while (box.children.length > 6) box.firstElementChild.remove();
@@ -540,37 +546,88 @@ function liveChip(cls, text) {
   while (box.children.length > 8) box.firstElementChild.remove();
 }
 const TOOL_LABEL = { update_order: 'Updated order from catalogue', look_up_product: 'Checked catalogue', finish_order: 'Sent to shopkeeper', hand_off_to_shopkeeper: 'Handed to Sharma ji' };
+// Gemini Live when a Gemini key or Vertex AI is configured; otherwise a hands-free call that
+// uses the browser's own speech recognition and voice, so it also works with no keys at all.
+const FINISH_WORDS = /\b(bas|itna hi|itnaa hi|that'?s all|order bhej|bhej do bas|done)\b/i;
 async function startLive() {
   if (live?.active) return stopLive();
-  if (!liveSupported()) { toast('Live talk needs Chrome, Edge or Safari with a microphone.'); return; }
-  if (ui.state?.status.ai.backend !== 'vertex') { toast('Live talk runs on the Cloud Run deployment (Gemini on Vertex AI).', 'error'); return; }
+  const gemini = Boolean(ui.state?.status.ai.live) && liveSupported();
+  if (!gemini && !handsFreeSupported()) { toast('Talk live needs Chrome or Edge with a microphone. You can still type or hold the mic.'); return; }
   ui.interacted = true;
   ui.live = true;
+  ui.liveMode = gemini ? 'gemini' : 'handsfree';
   speechSynthesis?.cancel?.();
   $('liveCaptions').replaceChildren();
   $('liveChips').replaceChildren();
   $('livePanel').hidden = false;
+  $('liveTitle').textContent = gemini ? 'Live call · Gemini Live' : 'Live call · hands-free';
   $('customer').classList.add('in-call');
   $('liveBtn').classList.add('on');
   $('liveBtn').lastElementChild.textContent = 'End call';
-  live = new LiveCall({
-    onEvent: async (e) => {
-      if (e.type === 'status') $('liveStatus').textContent = e.text;
-      if (e.type === 'ready') liveChip('', `${e.model} · ${e.location}`);
-      if (e.type === 'you') $('whoYou').classList.toggle('on', e.on);
-      if (e.type === 'agent') { $('whoAgent').classList.toggle('on', e.on); $('liveStatus').textContent = e.on ? 'Shop is speaking… talk to interrupt' : 'Listening…'; }
-      if (e.type === 'heard') liveCaption('you', e.text);
-      if (e.type === 'said') liveCaption('agent', e.text);
-      if (e.type === 'latency') { liveChip('lat', `Reply in ${(e.ms / 1000).toFixed(1)} s`); showLatency(e.ms, 'Live reply in'); }
-      if (e.type === 'interrupted') liveChip('int', 'Interrupted ✋');
-      if (e.type === 'tool') liveChip('tool', `${TOOL_LABEL[e.name] || e.name} · ${e.ms} ms`);
-      if (e.type === 'state') { try { const s = await api('/api/state'); ui.spokenUpTo = s.thread.length; setState(s); } catch {} }
-      if (e.type === 'error') toast(e.text || e.message, 'error');
-      if (e.type === 'ended') toast(e.reason);
-      if (e.type === 'stopped') endLiveUi();
-    },
-  });
+  const onEvent = async (e) => {
+    if (e.type === 'status') $('liveStatus').textContent = e.text;
+    if (e.type === 'ready') liveChip('', `${e.model} · ${e.location}`);
+    if (e.type === 'you') $('whoYou').classList.toggle('on', e.on);
+    if (e.type === 'agent') { $('whoAgent').classList.toggle('on', e.on); $('liveStatus').textContent = e.on ? 'Shop is speaking… talk to interrupt' : 'Listening…'; }
+    if (e.type === 'heard') liveCaption('you', e.text);
+    if (e.type === 'interim') liveInterim(e.text);
+    if (e.type === 'final') { liveInterim(e.text, true); handsFreeTurn(e.text, e.at); }
+    if (e.type === 'said') liveCaption('agent', e.text);
+    if (e.type === 'latency') { liveChip('lat', `Reply in ${fmtMs(e.ms)}`); showLatency(e.ms, 'Live reply in'); }
+    if (e.type === 'interrupted') liveChip('int', 'Interrupted ✋');
+    if (e.type === 'tool') liveChip('tool', `${TOOL_LABEL[e.name] || e.name} · ${e.ms} ms`);
+    if (e.type === 'state') { try { const s = await api('/api/state'); ui.spokenUpTo = s.thread.length; setState(s); } catch {} }
+    if (e.type === 'error') toast(e.text || e.message, 'error');
+    if (e.type === 'ended') toast(e.reason);
+    if (e.type === 'stopped') endLiveUi();
+  };
+  live = gemini ? new LiveCall({ onEvent }) : new HandsFreeCall({ lang: lang(), onEvent });
   try { await live.start(); } catch (err) { toast(`Microphone: ${err.message}`, 'error'); live.stop(); }
+}
+
+/** Live caption for words still being recognised (hands-free mode). */
+function liveInterim(text, final = false) {
+  const box = $('liveCaptions');
+  let last = box.lastElementChild;
+  if (!last || last.dataset.kind !== 'you' || last.dataset.done === '1') {
+    last = h('div', { class: 'cap you' }, h('b', null, 'You'), h('span', null, ''));
+    last.dataset.kind = 'you';
+    box.append(last);
+    while (box.children.length > 6) box.firstElementChild.remove();
+  }
+  last.lastElementChild.textContent = text;
+  if (final) last.dataset.done = '1';
+  box.scrollTop = box.scrollHeight;
+}
+
+/** One hands-free turn: the customer's words go through the same order engine as typing. */
+let handsFreeBusy = Promise.resolve();
+function handsFreeTurn(text, at) {
+  handsFreeBusy = handsFreeBusy.then(async () => {
+    if (!live?.active || ui.liveMode !== 'handsfree') return;
+    const before = ui.state?.thread.length || 0;
+    const inboxBefore = ui.state?.inbox.length || 0;
+    try {
+      const t0 = performance.now();
+      const s = FINISH_WORDS.test(text) && ui.state?.orders.some((o) => o.status === 'draft')
+        ? (await api('/api/customer/finish', {})).state
+        : await api('/api/customer/message', { text, source: 'voice' });
+      const serverMs = Math.round(performance.now() - t0);
+      const fresh = s.thread.slice(before).filter((m) => m.from === 'shop');
+      ui.spokenUpTo = s.thread.length;
+      setState(s);
+      if (fresh.some((m) => m.kind === 'cart')) liveChip('tool', `Matched from catalogue · ${serverMs} ms`);
+      if (s.inbox.length > inboxBefore) liveChip('tool', 'Sent to Sharma ji');
+      if (FINISH_WORDS.test(text) && fresh.length) liveChip('tool', 'Sent to shopkeeper');
+      const reply = replyText(fresh);
+      if (reply) {
+        live.say(reply);
+        const ms = Math.round(performance.now() - at);
+        liveChip('lat', `Reply in ${fmtMs(ms)}`);
+        showLatency(ms, 'Live reply in');
+      }
+    } catch (err) { toast(err.message, 'error'); }
+  });
 }
 function stopLive() { live?.stop('Call ended'); }
 function endLiveUi() {
@@ -601,7 +658,10 @@ async function boot() {
   $('stopListening').onclick = stopCustomerVoice;
   $('liveBtn').onclick = startLive;
   $('liveEnd').onclick = stopLive;
-  $('liveDone').onclick = () => live?.sendText('Bas itna hi, order bhej do.');
+  $('liveDone').onclick = () => {
+    if (ui.liveMode === 'handsfree') { liveInterim('Bas, order bhej do.', true); handsFreeTurn('Bas, order bhej do.', performance.now()); }
+    else live?.sendText('Bas itna hi, order bhej do.');
+  };
   $('resetBtn').onclick = async () => {
     if (!confirm('Clear all orders and messages, and restore the sample catalogue?')) return;
     ui.selected = null; ui.ownerNotes = []; ui.catPreview = []; ui.spokenUpTo = 0; ui.searchRes = null;
