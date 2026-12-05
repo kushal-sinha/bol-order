@@ -2,7 +2,7 @@
 
 **Voice orders for India's kirana stores.** A customer speaks their grocery order in Kannada, Hindi, Hinglish or their own language. Bol Order matches every item to the shop's own catalogue, turns "8 kilo" into real packs, and drafts a bill. The owner approves or corrects it by voice, and the customer gets the bill with a UPI payment link.
 
-**Demo video (2:44):** https://youtu.be/Xv8YFmN-d6Q
+**Live app (with Gemini Live):** https://bol-order-scaler-842489322767.asia-south1.run.app · **Demo video (2:44, Round 2):** https://youtu.be/Xv8YFmN-d6Q
 
 Built for *India Runs on Voice* (Scaler × Wispr Flow), theme **Livelihoods and small business**. **Selected for the finale.** The demo shop is **Sharma Kirana Store, Jayanagar, Bengaluru**, so customers can order in Kannada as well as Hindi, Hinglish and English.
 
@@ -21,7 +21,7 @@ Tap **Talk live** in the customer chat and just talk, like phoning the shop. The
 
 | How you run it | What Talk live uses |
 |---|---|
-| With a Gemini key (`GEMINI_API_KEY` in `.env`) or Vertex AI | **Gemini Live API**, native audio: Gemini's own voice, real-time turn-taking and interruptions, and tool calls into the order engine (`update_order`, `look_up_product`, `finish_order`, `hand_off_to_shopkeeper`) |
+| The live app above (Cloud Run + Vertex AI), or a Gemini key (`GEMINI_API_KEY` in `.env`) | **Gemini Live API**, native audio: Gemini's own voice, real-time turn-taking and interruptions, and tool calls into the order engine (`update_order`, `look_up_product`, `finish_order`, `hand_off_to_shopkeeper`) |
 | No keys at all (plain `docker compose up`) | **Hands-free mode**: the browser listens continuously and answers with its own voice; talking over it interrupts it. Same order engine, same owner approval |
 
 Either way the agent **cannot send a bill**: the owner approves every order first.
