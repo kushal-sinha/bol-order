@@ -125,7 +125,7 @@ test('an owner command that changes nothing sends the customer nothing', async (
   const { engine, say, thread } = await fresh();
   await say('6 ande');
   const before = thread().length;
-  await engine.ownerEdit(engine.openOrder().id, 'paneer 2 kilo');
+  await engine.ownerEdit(engine.openOrder().id, 'kaju 2 kilo');
   assert.equal(thread().length, before);
 });
 
@@ -173,7 +173,8 @@ test('unsure match asks before adding', async () => {
 test('ambiguous brand across categories asks the customer', async () => {
   const { engine, say, thread } = await fresh();
   await say('amul 2 packet');
-  assert.match(thread().at(-1).text, /Amul Taaza Milk ya Amul Butter/);
+  assert.match(thread().at(-1).text, /Amul Taaza Milk/);
+  assert.match(thread().at(-1).text, /Amul Butter/);
   await say('butter');
   assert.equal(engine.openOrder().lines[0].productId, 'amul-butter');
 });
@@ -190,7 +191,7 @@ test('a stray unknown word gets a question, not a failure', async () => {
 
 test('not in catalogue is never invented; small talk is forwarded', async () => {
   const { engine, say, thread } = await fresh();
-  await say('2 kilo paneer');
+  await say('2 kilo kaju');
   assert.match(thread().at(-1).text, /nahi mila/);
   assert.equal(engine.openOrder().issues[0].type, 'not_found');
   await say('bhaiya dukaan khuli hai?');
@@ -275,7 +276,7 @@ test('shop UPI ID: demo by default, validated, and used on the next bill', async
 
 test('catalogue by voice: preview asks for missing size, save adds a product', async () => {
   const { engine } = await fresh();
-  const items = await engine.previewCatalogue('Tata namak 1 kilo 30, Paneer 200 gram 90, Maggi 14');
+  const items = await engine.previewCatalogue('Tata namak 1 kilo 30, Kaju 200 gram 190, Maggi 14');
   const [salt, paneer, maggi] = items;
   assert.equal(salt.action, 'update');
   assert.equal(paneer.action, 'new');
@@ -283,6 +284,6 @@ test('catalogue by voice: preview asks for missing size, save adds a product', a
   assert.equal(maggi.missing.length, 0); // single-pack product: size not needed
   await engine.saveCatalogue(items);
   assert.equal(engine.product('tata-salt').variants[0].price, 30);
-  assert.ok(engine.state.products.some((p) => p.name === 'Paneer'));
+  assert.ok(engine.state.products.some((p) => p.name === 'Kaju'));
   assert.ok(engine.product('maggi').variants[0].inStock);
 });

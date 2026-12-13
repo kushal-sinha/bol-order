@@ -31,6 +31,7 @@ How to behave:
 - After update_order, say back what was added and the total in a few words. If the tool returns a question (brand choice, unsure match, out of stock substitute), ask it.
 - You cannot send the bill or take payment. When the customer is done ("bas", "itna hi", "that's all"), call finish_order, then tell them the shopkeeper will confirm and send the bill with a UPI payment link.
 - For anything that needs the owner's judgement (credit/udhaar, discounts, complaints, refunds, delivery time promises), call hand_off_to_shopkeeper and tell the customer Sharma ji will reply.
+- If the customer wants to cook a dish ("mujhe paneer butter masala banana hai", "aaj dal tadka banana hai, 6 log"), call suggest_recipe_items with the dish and number of people. Then tell them the items and the approximate total in their own language, mention anything the shop does not sell, and ask whether to place the order. Only if they agree, call order_recipe_items. Never add recipe items without their yes.
 - If you could not hear clearly, ask them to repeat instead of guessing.`;
 
 const TOOLS = [{
@@ -63,6 +64,16 @@ const TOOLS = [{
       name: 'look_up_product',
       description: 'Check whether the shop sells a product, its pack sizes, prices and stock, without adding it to the order.',
       parameters: { type: 'OBJECT', properties: { query: { type: 'STRING', description: 'Product words, e.g. "Fortune oil", "doodh".' } }, required: ['query'] },
+    },
+    {
+      name: 'suggest_recipe_items',
+      description: 'The customer wants to cook a dish. Works out the groceries it needs and matches them to this shop\'s catalogue and prices. Does NOT order anything; returns the list to read out and confirm.',
+      parameters: { type: 'OBJECT', properties: { dish: { type: 'STRING', description: 'The dish, e.g. "paneer butter masala", "dal tadka".' }, servings: { type: 'NUMBER', description: 'Number of people, if said.' } }, required: ['dish'] },
+    },
+    {
+      name: 'order_recipe_items',
+      description: 'The customer said yes to the suggested recipe items: add them all to the order.',
+      parameters: { type: 'OBJECT', properties: {} },
     },
     {
       name: 'finish_order',
@@ -121,6 +132,16 @@ export class LiveTools {
       return {
         result: good.map((h) => `${h.product.name}: ${h.product.variants.map((v) => `${packSize(v)} ${rupees(v.price)}${v.inStock === false ? ' (out of stock)' : ''}`).join(', ')}`).join('\n'),
       };
+    }
+    if (name === 'suggest_recipe_items') {
+      const r = await engine.suggestRecipe('', { dish: String(args.dish || ''), servings: Number(args.servings) || null });
+      if (!r) return { result: `Could not work out the groceries for "${args.dish}". Ask the customer to name the items they need.` };
+      return { result: `For ${r.dish}${r.servings ? ` (${r.servings} people)` : ''} the shop has:\n${r.items.map((x) => `${x.name}: ${x.describe} = ${rupees(x.total)}`).join('\n')}\nApprox total ${rupees(r.total)}.${r.missing.length ? `\nNot sold here: ${r.missing.join(', ')}.` : ''}\nNothing is ordered yet. Read this out briefly in the customer's language and ask if you should place the order.` };
+    }
+    if (name === 'order_recipe_items') {
+      if (!engine.state.pendingRecipe) return { result: 'There is no suggested list waiting. Ask what they want to cook or order.' };
+      await engine.customerSays('Haan, order karo', { source: 'voice' });
+      return { result: `${describeOrder(engine, engine.openOrder() || engine.state.orders[0])}\nThe items are now in the draft order. It is NOT confirmed yet: the shopkeeper checks it and then sends the bill with a UPI link. Say that, briefly.` };
     }
     if (name === 'finish_order') {
       const order = engine.openOrder();

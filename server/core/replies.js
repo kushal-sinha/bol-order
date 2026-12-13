@@ -21,4 +21,9 @@ export const say = {
   paid: (code) => `Payment mil gaya. Order ${code} jaldi pahunch jayega. Dhanyavaad!`,
   nothingToChange: () => 'Kaunsa item badalna hai? Item ka naam boliye.',
   emptyOrder: () => 'Order khaali hai. Kya chahiye, boliye.',
+  recipeIntro: (dish, n) => `${dish}${n ? ` (${n} log)` : ''} ke liye yeh saaman chahiye:`,
+  recipeAsk: (total) => `Total lagbhag ${rupees(total)}. Order kar doon?`,
+  recipeMissing: (items) => `Dukaan mein nahi hai: ${items.join(', ')}.`,
+  recipeUnknown: () => 'Is dish ki list nahi mili. Jo items chahiye, unke naam bol dijiye.',
+  recipeCancelled: () => 'Theek hai, order nahi kiya. Kuch aur chahiye to boliye.',
 };

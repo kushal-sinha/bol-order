@@ -178,6 +178,15 @@ export class Gemini {
     return { transcript: String(out.transcript || '').trim(), clear: out.clear !== false, segs: Gemini.toSegments(out.items) };
   }
 
+  /** Groceries needed to cook a dish, as items. Matching to the shop's catalogue happens in code. */
+  async recipe(dish, servings, vocab) {
+    const out = await this.call([{ text: `A customer of an Indian kirana (grocery) shop wants to cook "${dish}"${servings ? ` for ${servings} people` : ''}.
+List the groceries to buy for it: raw ingredients a kirana sells (no water, no utensils), with realistic amounts to buy, at most 10 items.
+Use simple Indian grocery words${vocab?.length ? `, and prefer these words this shop uses when they fit: ${vocab.slice(0, 200).join(', ')}` : ''}.
+Return JSON only: {"dish":"<dish name in English, title case>","servings":<number>,"items":[{"item":"<grocery words>","quantity":<number>,"unit":"kg|g|l|ml|pack|pc|dozen"}]}` }]);
+    return { dish: String(out.dish || dish), servings: Number(out.servings) || servings || null, segs: Gemini.toSegments(out.items) };
+  }
+
   async transcribe(base64Audio, mimeType) {
     const r = await this.voiceNote(base64Audio, mimeType);
     return { transcript: r.transcript, clear: r.clear };

@@ -25,6 +25,7 @@ const time = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric
 const micSvg = () => h('span', { class: 'mic-glyph', 'aria-hidden': 'true', trustedSvg: '<svg viewBox="0 0 24 24" width="13" height="13"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' });
 
 const SAMPLES = [
+  'Mujhe paneer butter masala banana hai, 4 logon ke liye',
   'Bhaiya 8 kilo sun oil, 2 packet aata aur 6 ande bhej do',
   'Aur ek Maggi bhi',
   'Dedh kilo chini aur paav kilo pyaz',
@@ -216,6 +217,17 @@ function renderMessage(m, isLastShop) {
       h('div', { class: 'qr' }, h('div', { class: 'code', trustedSvg: m.payment.qrSvg, role: 'img', 'aria-label': 'Payment link QR code' }), h('small', null, m.payment.payUrl ? 'Tap Pay, or scan this QR with your phone to open the payment link.' : 'On a phone, tap Pay to open GPay, PhonePe, Paytm or BHIM. On a computer, scan this QR.')),
       h('div', { class: 'meta' }, time(m.at)));
   }
+  if (m.kind === 'recipe') {
+    const r = h('div', { class: 'bubble in recipe' },
+      h('div', { class: 'cart-title' }, m.text),
+      m.items.map((x) => h('div', { class: 'cart-row' }, h('div', { class: 'what' }, x.name, h('small', null, x.describe)), h('div', { class: 'amt' }, rupees(x.total)))),
+      m.missing?.length ? h('div', { class: 'demo-upi' }, `Dukaan mein nahi hai: ${m.missing.join(', ')}`) : null,
+      h('div', { class: 'cart-total' }, h('span', null, 'Total (approx)'), h('span', null, rupees(m.total))),
+      h('div', { class: 'cart-foot' }, m.footer));
+    if (isLastShop && m.options?.length) r.append(h('div', { class: 'quick' }, m.options.map((o) => h('button', { type: 'button', onclick: () => sendCustomer(o, 'tap') }, o))));
+    r.append(h('div', { class: 'meta' }, time(m.at)));
+    return r;
+  }
   const bubble = h('div', { class: `bubble in ${m.tone || ''}` }, h('div', null, m.text));
   if (m.kind === 'question' && isLastShop && m.options?.length) {
     bubble.append(h('div', { class: 'quick' }, m.options.map((o) => h('button', { type: 'button', onclick: () => sendCustomer(o, 'tap') }, o))));
@@ -249,7 +261,8 @@ function renderChat() {
 
 /** What the shop says aloud for a batch of new shop messages. */
 function replyText(msgs) {
-  return msgs.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.` : m.text)).join(' ');
+  return msgs.map((m) => (m.kind === 'cart' ? `${m.text} ${(m.changes || []).join('. ')} ${m.cart.lines.length} items. Total ${rupees(m.cart.total)}.`
+    : m.kind === 'recipe' ? `${m.text} ${m.items.map((x) => x.name).join(', ')}. ${m.footer}` : m.text)).join(' ');
 }
 
 function renderSuggestions() {
@@ -545,7 +558,7 @@ function liveChip(cls, text) {
   box.append(h('span', { class: `chip ${cls}` }, text));
   while (box.children.length > 8) box.firstElementChild.remove();
 }
-const TOOL_LABEL = { update_order: 'Updated order from catalogue', look_up_product: 'Checked catalogue', finish_order: 'Sent to shopkeeper', hand_off_to_shopkeeper: 'Handed to Sharma ji' };
+const TOOL_LABEL = { suggest_recipe_items: 'Recipe items from catalogue', order_recipe_items: 'Recipe items ordered', update_order: 'Updated order from catalogue', look_up_product: 'Checked catalogue', finish_order: 'Sent to shopkeeper', hand_off_to_shopkeeper: 'Handed to Sharma ji' };
 // Gemini Live when a Gemini key or Vertex AI is configured; otherwise a hands-free call that
 // uses the browser's own speech recognition and voice, so it also works with no keys at all.
 const FINISH_WORDS = /\b(bas|itna hi|itnaa hi|that'?s all|order bhej|bhej do bas|done)\b/i;

@@ -1,7 +1,7 @@
 {
   "summary": {
     "mode": "rules",
-    "at": "2026-11-29T13:14:28.031Z",
+    "at": "2026-12-13T05:34:02.035Z",
     "engine": "Built-in Hinglish parser (no AI)",
     "model": null,
     "avgLatencyMs": null,
@@ -17,10 +17,10 @@
       "asked": 5,
       "wrongQty": 4,
       "missed": 0,
-      "extra": 0
+      "extra": 1
     },
-    "silentErrors": 4,
-    "silentErrorRate": 0.9,
+    "silentErrors": 5,
+    "silentErrorRate": 1.1,
     "byKind": {
       "reference": {
         "cases": 1,
@@ -120,6 +120,19 @@
       }
     },
     "failures": [
+      {
+        "id": "hw-21",
+        "kind": "not-sold",
+        "text": "do kilo paneer aur ek packet maggi",
+        "items": [],
+        "extras": [
+          {
+            "productId": "amul-paneer",
+            "got": 2000,
+            "silent": true
+          }
+        ]
+      },
       {
         "id": "gen-052",
         "kind": "rapid",
@@ -742,7 +755,13 @@
       "kind": "not-sold",
       "text": "do kilo paneer aur ek packet maggi",
       "items": [],
-      "extras": [],
+      "extras": [
+        {
+          "productId": "amul-paneer",
+          "got": 2000,
+          "silent": true
+        }
+      ],
       "parsedBy": "rules"
     },
     {

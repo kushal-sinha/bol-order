@@ -667,6 +667,228 @@
           "loose": true
         }
       ]
+    },
+    {
+      "id": "amul-paneer",
+      "name": "Amul Paneer",
+      "brand": "Amul",
+      "category": "paneer",
+      "default": true,
+      "aliases": [
+        "paneer",
+        "panir",
+        "cottage cheese",
+        "पनीर",
+        "ಪನೀರ್"
+      ],
+      "variants": [
+        {
+          "sku": "ap-200",
+          "size": 200,
+          "unit": "g",
+          "price": 90,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "amul-cream",
+      "name": "Amul Fresh Cream",
+      "brand": "Amul",
+      "category": "cream",
+      "default": true,
+      "aliases": [
+        "cream",
+        "fresh cream",
+        "malai",
+        "क्रीम"
+      ],
+      "variants": [
+        {
+          "sku": "ac-250",
+          "size": 250,
+          "unit": "ml",
+          "price": 70,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "haldi",
+      "name": "Everest Turmeric Powder",
+      "brand": "Everest",
+      "category": "spices-turmeric",
+      "default": true,
+      "aliases": [
+        "haldi",
+        "turmeric",
+        "haldi powder",
+        "हल्दी",
+        "arishina",
+        "ಅರಿಶಿನ",
+        "manjal"
+      ],
+      "variants": [
+        {
+          "sku": "eh-100",
+          "size": 100,
+          "unit": "g",
+          "price": 35,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "lal-mirch",
+      "name": "Everest Red Chilli Powder",
+      "brand": "Everest",
+      "category": "spices-chilli",
+      "default": true,
+      "aliases": [
+        "lal mirch",
+        "red chilli",
+        "mirchi powder",
+        "chilli powder",
+        "लाल मिर्च",
+        "khara pudi",
+        "menasina pudi"
+      ],
+      "variants": [
+        {
+          "sku": "elm-100",
+          "size": 100,
+          "unit": "g",
+          "price": 45,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "garam-masala",
+      "name": "Everest Garam Masala",
+      "brand": "Everest",
+      "category": "spices-masala",
+      "default": true,
+      "aliases": [
+        "garam masala",
+        "masala",
+        "गरम मसाला"
+      ],
+      "variants": [
+        {
+          "sku": "egm-50",
+          "size": 50,
+          "unit": "g",
+          "price": 40,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "jeera",
+      "name": "Jeera (Cumin)",
+      "brand": "Loose",
+      "category": "spices-cumin",
+      "default": true,
+      "aliases": [
+        "jeera",
+        "zeera",
+        "cumin",
+        "जीरा",
+        "jeerige",
+        "ಜೀರಿಗೆ"
+      ],
+      "variants": [
+        {
+          "sku": "je-100",
+          "size": 100,
+          "unit": "g",
+          "price": 50,
+          "inStock": true,
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "ginger",
+      "name": "Ginger",
+      "brand": "Loose",
+      "category": "vegetables-ginger",
+      "default": true,
+      "aliases": [
+        "adrak",
+        "ginger",
+        "अदरक",
+        "shunti",
+        "ಶುಂಠಿ"
+      ],
+      "variants": [
+        {
+          "sku": "gi-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 120,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "garlic",
+      "name": "Garlic",
+      "brand": "Loose",
+      "category": "vegetables-garlic",
+      "default": true,
+      "aliases": [
+        "lahsun",
+        "lehsun",
+        "garlic",
+        "लहसुन",
+        "bellulli",
+        "ಬೆಳ್ಳುಳ್ಳಿ"
+      ],
+      "variants": [
+        {
+          "sku": "ga-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 200,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
+    },
+    {
+      "id": "green-chilli",
+      "name": "Green Chilli",
+      "brand": "Loose",
+      "category": "vegetables-chilli",
+      "default": true,
+      "aliases": [
+        "hari mirch",
+        "green chilli",
+        "mirchi",
+        "हरी मिर्च",
+        "hasi menasinakai"
+      ],
+      "variants": [
+        {
+          "sku": "gc-1kg",
+          "size": 1000,
+          "unit": "g",
+          "price": 80,
+          "inStock": true,
+          "default": true,
+          "loose": true
+        }
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@ import { phraseSimilarity, cleanText, tokenize, canon } from '../nlp/normalize.j
 import { productSimilarity } from '../search/local.js';
 import { planLine, formatAmount } from './units.js';
 import { say, rupees } from './replies.js';
+import { detectRecipeRequest, readServings, builtinIngredients } from './recipes.js';
 import { buildUpiPayment, isValidUpiId, isDemoUpiId } from './upi.js';
 
 export const THRESHOLDS = { accept: 0.82, confirm: 0.6, lineMatch: 0.7 };
@@ -103,7 +104,7 @@ export class BolEngine {
         chosen = def;
         flags.push(flag('default_brand', `${def.product.brand} bheja (dukaan ka default)`, `Several brands matched; used shop default ${def.product.name}`));
       } else {
-        return { status: 'choose', seg, options: close.slice(0, 3).map((h) => h.product), debug };
+        return { status: 'choose', seg, options: close.slice(0, 4).map((h) => h.product), debug };
       }
     }
     const p = chosen.product;
@@ -311,13 +312,37 @@ export class BolEngine {
     return { transcript: r.transcript, clear: true, items: r.segs };
   }
 
-  async customerSays(text, { source = 'text', segs: given = null, by: givenBy = null } = {}) {
+  async customerSays(text, { source = 'text', segs: givenSegs = null, by: givenByIn = null } = {}) {
+    let given = givenSegs;
+    let givenBy = givenByIn;
     const t = String(text || '').trim();
     if (!t) return this.customerUnclear();
     this.unclearCount = 0;
     this.post({ from: 'customer', kind: source === 'voice' ? 'voice' : 'text', text: t });
 
     let order = this.openOrder();
+
+    // A dish suggestion is waiting for "haan" / "nahi".
+    if (this.state.pendingRecipe) {
+      const pr = this.state.pendingRecipe;
+      const ans = detectIntent(t);
+      if (ans === 'yes' || /order (kar|karo|kardo|place)|haan|ha ji|yes/i.test(t)) {
+        this.state.pendingRecipe = null;
+        given = pr.items.map((x) => ({ item: x.name, qty: x.qty, unit: x.unit, qtyExplicit: true }));
+        givenBy = 'recipe';
+      } else if (ans === 'no') {
+        this.state.pendingRecipe = null;
+        this.post({ from: 'shop', kind: 'info', text: say.recipeCancelled() });
+        return this.finish(order);
+      } else this.state.pendingRecipe = null; // moved on to something else
+    }
+
+    // "Mujhe paneer butter masala banana hai": suggest the groceries and ask first.
+    if (!given?.length && detectRecipeRequest(t)) {
+      const suggestion = await this.suggestRecipe(t);
+      if (suggestion) return this.finish(order);
+    }
+
     if (order?.pending?.length && (await this.answerPending(order, t))) return this.finish(order);
 
     const intent = detectIntent(t);
@@ -400,6 +425,50 @@ export class BolEngine {
     this.recompute(order);
     if (order.lines.length && (got.length || edited)) this.postCart(order, edited && !got.length ? say.updated() : say.cartIntro());
     return this.finish(order);
+  }
+
+  /** Groceries for a dish, matched to this shop's catalogue. Gemini knows any dish; the built-in book covers common ones. */
+  async ingredientsFor(dish, servings) {
+    if (this.ai?.enabled && this.ai.recipe) {
+      try {
+        const r = await this.ai.recipe(dish, servings, this.vocabulary());
+        if (r.segs?.length) return { ...r, by: 'gemini' };
+      } catch (e) { this.lastAiError = String(e.message || e); }
+    }
+    return builtinIngredients(dish, servings);
+  }
+
+  /**
+   * Suggest what to buy for a dish and ask "order kar doon?". Nothing is added to the order
+   * until the customer says yes. Returns a summary (also used by the Gemini Live tool), or null.
+   */
+  async suggestRecipe(text, { dish: dishIn = null, servings: servingsIn = null } = {}) {
+    const dish = dishIn || detectRecipeRequest(text);
+    const servings = servingsIn || readServings(text || '');
+    const ing = dish ? await this.ingredientsFor(dish, servings) : null;
+    if (!ing?.segs?.length) return null;
+    const items = [];
+    const missing = [];
+    for (const seg of ing.segs) {
+      const r = await this.resolve(seg);
+      let product = null;
+      if ((r.status === 'ok' || r.status === 'confirm') && r.product) product = r.product;
+      else if (r.status === 'choose') product = r.options.find((p) => p.default) || r.options[0];
+      else if (r.status === 'out_of_stock' && r.alt) product = r.alt;
+      if (!product || items.some((x) => x.productId === product.id)) { if (!product) missing.push(seg.item); continue; }
+      const line = this.makeLine(product, seg);
+      items.push({ productId: product.id, name: product.name, qty: seg.qty, unit: seg.unit, describe: line.describe, total: line.total });
+    }
+    if (!items.length) return null;
+    const total = items.reduce((a, x) => a + x.total, 0);
+    this.state.pendingRecipe = { dish: ing.dish, servings: ing.servings, items, missing, total, by: ing.by };
+    this.post({
+      from: 'shop', kind: 'recipe', text: say.recipeIntro(ing.dish, ing.servings),
+      items: items.map((x) => ({ name: x.name, describe: x.describe, total: x.total })),
+      missing, total, footer: say.recipeAsk(total), options: ['Haan, order karo', 'Nahi'],
+    });
+    this.store.save();
+    return this.state.pendingRecipe;
   }
 
   postCart(order, intro) {
