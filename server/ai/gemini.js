@@ -187,6 +187,30 @@ Return JSON only: {"dish":"<dish name in English, title case>","servings":<numbe
     return { dish: String(out.dish || dish), servings: Number(out.servings) || servings || null, segs: Gemini.toSegments(out.items) };
   }
 
+  /**
+   * Speaks text in the same "Puck" voice that Gemini Live uses (Google Chirp 3 HD voices),
+   * in Hindi, Kannada or Indian English. Returns base64 MP3, or null if unavailable.
+   */
+  async speak(text, lang = 'en-IN') {
+    const languageCode = { hi: 'hi-IN', kn: 'kn-IN', en: 'en-IN', hinglish: 'en-IN' }[lang] || lang;
+    const voice = `${languageCode}-Chirp3-HD-${process.env.GEMINI_LIVE_VOICE || 'Puck'}`;
+    const key = `${voice}|${text}`;
+    this.ttsCache ||= new Map();
+    if (this.ttsCache.has(key)) return this.ttsCache.get(key);
+    const headers = { 'content-type': 'application/json' };
+    let url = 'https://texttospeech.googleapis.com/v1/text:synthesize';
+    if (this.vertexReady) { headers.authorization = `Bearer ${await this.accessToken()}`; headers['x-goog-user-project'] = this.project; }
+    else if (this.apiKey) url += `?key=${encodeURIComponent(this.apiKey)}`;
+    else return null;
+    const res = await fetch(url, { method: 'POST', headers, signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({ input: { text: String(text).slice(0, 1500) }, voice: { languageCode, name: voice }, audioConfig: { audioEncoding: 'MP3' } }) });
+    if (!res.ok) throw new Error(`Text-to-Speech ${res.status}: ${(await res.text()).slice(0, 160)}`);
+    const audio = (await res.json()).audioContent;
+    if (this.ttsCache.size > 200) this.ttsCache.clear();
+    this.ttsCache.set(key, audio);
+    return audio;
+  }
+
   async transcribe(base64Audio, mimeType) {
     const r = await this.voiceNote(base64Audio, mimeType);
     return { transcript: r.transcript, clear: r.clear };

@@ -109,6 +109,14 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   }));
   // Hands-free calls (no Gemini) end with "bas, order bhej do": send the draft to the owner.
   const liveTools = new LiveTools({ engine, search, store });
+  // Speech in Gemini Live's own voice (Puck), for the owner's festival tips.
+  app.post('/api/tts', rateLimit({ perMinute: 40 }), wrap(async (req) => {
+    if (!ai.speak) throw Object.assign(new Error('Voice not available'), { status: 501 });
+    const audio = await ai.speak(String(req.body?.text || ''), String(req.body?.lang || 'en'));
+    if (!audio) throw Object.assign(new Error('Voice not available'), { status: 501 });
+    return { audio, mimeType: 'audio/mpeg' };
+  }));
+
   // Festival stock tips for the owner, in their language (?lang=hinglish|hi|kn|en).
   app.get('/api/owner/festivals', wrap(async (req) => ({ festivals: await festivalTips({ lang: String(req.query.lang || 'hinglish'), search }) })));
   app.post('/api/customer/finish', wrap(async () => ({ result: (await liveTools.call('finish_order')).result, state: publicState() })));
