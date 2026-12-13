@@ -429,13 +429,16 @@ export class BolEngine {
 
   /** Groceries for a dish, matched to this shop's catalogue. Gemini knows any dish; the built-in book covers common ones. */
   async ingredientsFor(dish, servings) {
+    // Common dishes come from the built-in book instantly; Gemini handles any other dish.
+    const known = builtinIngredients(dish, servings);
+    if (known) return known;
     if (this.ai?.enabled && this.ai.recipe) {
       try {
         const r = await this.ai.recipe(dish, servings, this.vocabulary());
         if (r.segs?.length) return { ...r, by: 'gemini' };
       } catch (e) { this.lastAiError = String(e.message || e); }
     }
-    return builtinIngredients(dish, servings);
+    return null;
   }
 
   /**
