@@ -7,6 +7,7 @@ import { productSimilarity } from '../search/local.js';
 import { planLine, formatAmount } from './units.js';
 import { say, rupees } from './replies.js';
 import { detectRecipeRequest, readServings, builtinIngredients } from './recipes.js';
+import { deductForOrder } from './inventory.js';
 import { buildUpiPayment, isValidUpiId, isDemoUpiId } from './upi.js';
 
 export const THRESHOLDS = { accept: 0.82, confirm: 0.6, lineMatch: 0.7 };
@@ -610,6 +611,7 @@ export class BolEngine {
     order.status = 'confirmed';
     order.confirmedAt = this.now().toISOString();
     this.recompute(order);
+    deductForOrder(this.state.products, order, this.now());
     const shop = this.state.shop;
     order.payment = this.payments
       ? await this.payments.createLink(order, shop, req)

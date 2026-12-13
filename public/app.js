@@ -281,7 +281,51 @@ function renderOwner() {
   if (ui.ownerTab === 'orders') body.replaceChildren(renderOrders());
   else if (ui.ownerTab === 'catalogue') body.replaceChildren(renderCatalogue());
   else if (ui.ownerTab === 'festivals') body.replaceChildren(renderFestivals());
+  else if (ui.ownerTab === 'stock') body.replaceChildren(renderStock());
   else body.replaceChildren(renderInbox());
+}
+
+// ---------- stock and expiry alerts (owner) ----------
+async function loadStock(lang = ui.festLang || 'hinglish') {
+  try { ui.stock = await api(`/api/owner/stock?lang=${lang}`); } catch { ui.stock = null; }
+  $('countStock').textContent = ui.stock?.total || '';
+  if (ui.ownerTab === 'stock') renderOwner();
+}
+const today = () => new Date().toISOString().slice(0, 10);
+function restockForm(it) {
+  const qty = h('input', { type: 'number', min: '1', step: '1', value: it.loose ? Math.max(5000, (it.reorderAt || 0) * 2) : Math.max(10, (it.reorderAt || 5) * 3), 'aria-label': `Quantity of ${it.name}`, class: 'rs-qty' });
+  const exp = h('input', { type: 'date', min: today(), 'aria-label': `Expiry date of ${it.name}`, class: 'rs-exp' });
+  const form = h('form', { class: 'restock', onsubmit: async (e) => {
+    e.preventDefault();
+    try {
+      setState(await api(`/api/products/${it.productId}/restock`, { sku: it.sku, qty: Number(qty.value), expires: exp.value || null }));
+      toast(`${it.name}: stock added`);
+      await loadStock();
+    } catch (err) { toast(err.message, 'error'); }
+  } }, qty, h('span', { class: 'muted' }, it.loose ? 'g' : 'packs'), exp, h('button', { class: 'btn small primary', type: 'submit' }, 'Maal aaya'));
+  return form;
+}
+function stockRow(it, kind) {
+  const row = h('li', { class: `st-row ${kind}` },
+    h('div', { class: 'st-what' }, h('strong', null, it.name), h('small', { class: 'muted' }, ` · ${it.pack}${it.expires ? ` · exp ${new Date(it.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''}`), h('div', { class: 'st-note' }, it.note)));
+  if (kind === 'out' || kind === 'low') row.append(restockForm(it));
+  if (kind === 'expired') row.append(h('button', { class: 'btn small danger', type: 'button', onclick: async () => {
+    try { setState(await api(`/api/products/${it.productId}/remove-expired`, { sku: it.sku })); toast(`${it.name}: expired stock removed`); await loadStock(); } catch (err) { toast(err.message, 'error'); }
+  } }, 'Hata diya'));
+  return row;
+}
+function renderStock() {
+  const langs = h('div', { class: 'fest-langs', role: 'group', 'aria-label': 'Language' },
+    FEST_LANGS.map(([code, label]) => h('button', { type: 'button', class: `chip-btn ${(ui.festLang || 'hinglish') === code ? 'on' : ''}`, onclick: () => { ui.festLang = code; loadStock(code); loadFestivals(code); } }, label)));
+  const st = ui.stock;
+  if (!st) { loadStock(); return h('div', { class: 'empty' }, 'Loading stock…'); }
+  const section = (title, items, kind) => (items.length ? h('section', { class: `st-sec ${kind}` }, h('h3', null, `${title} (${items.length})`), h('ul', null, items.map((it) => stockRow(it, kind)))) : null);
+  return h('div', { class: 'fest' }, langs,
+    h('div', { class: 'st-summary' }, h('p', null, st.summary), h('button', { type: 'button', class: 'btn small', onclick: (e) => speakIn(st.summary, ui.festLang || 'hinglish', e.currentTarget) }, '🔊 Listen')),
+    section('Expired: remove from shelf', st.expired, 'expired'),
+    section('Out of stock', st.out, 'out'),
+    section('Expiring soon (7 days)', st.soon, 'soon'),
+    section('Running low', st.low, 'low'));
 }
 
 // ---------- festival stock tips (owner) ----------
@@ -455,6 +499,7 @@ async function ownerCommand(orderId, text) {
   } catch (e) { toast(e.message, 'error'); }
 }
 async function confirmOrder(id) {
+  setTimeout(() => loadStock(), 800);
   try { setState(await api(`/api/orders/${id}/confirm`, {})); ui.ownerNotes = []; toast('Bill sent to the customer with a UPI link'); }
   catch (e) { toast(e.message, 'error'); }
 }
@@ -712,6 +757,7 @@ async function boot() {
   $('tabOwner').onclick = () => setView('owner');
   document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => { ui.ownerTab = t.dataset.tab; renderOwner(); }; });
   loadFestivals();
+  loadStock();
   $('composer').addEventListener('submit', (e) => {
     e.preventDefault();
     ui.interacted = true;

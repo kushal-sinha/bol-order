@@ -62,3 +62,28 @@ test('festival tips: upcoming festival in the owner\'s language, with the shop\'
   assert.ok(tips[0].have.some((x) => x.name === 'Amul Fresh Cream'));
   assert.ok(tips[0].add.includes('मैदा'));
 });
+
+test('stock: confirming an order uses stock, earliest expiry first; zero means out of stock', async () => {
+  const { stockAlerts } = await import('../server/core/inventory.js');
+  const { engine, say } = await fresh();
+  const before = stockAlerts(engine.state.products);
+  assert.ok(before.expired.some((x) => x.productId === 'amul-cream'));
+  assert.ok(before.out.some((x) => x.productId === 'maggi'));
+  await say('2 bread');
+  await engine.confirmOrder(engine.openOrder().id);
+  const bread = engine.product('britannia-bread').variants[0];
+  assert.equal(bread.inStock, false);
+  assert.ok(stockAlerts(engine.state.products).out.some((x) => x.productId === 'britannia-bread'));
+});
+
+test('stock: restock clears the alert; expired stock can be removed', async () => {
+  const { stockAlerts, restock, removeExpired } = await import('../server/core/inventory.js');
+  const { engine } = await fresh();
+  restock(engine.product('maggi'), 'mg-70', 40, '2027-06-01');
+  assert.equal(engine.product('maggi').variants[0].inStock, true);
+  removeExpired(engine.product('amul-cream'), 'ac-250');
+  const a = stockAlerts(engine.state.products, { lang: 'hi' });
+  assert.ok(!a.out.some((x) => x.productId === 'maggi'));
+  assert.ok(!a.expired.some((x) => x.productId === 'amul-cream'));
+  assert.match(a.summary, /स्टॉक अपडेट/);
+});

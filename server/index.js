@@ -10,6 +10,7 @@ import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
 import { PaymentService, renderPayPage } from './payments/service.js';
 import { attachLive, LiveTools, liveAvailable } from './ai/live.js';
 import { festivalTips } from './core/festivals.js';
+import { stockAlerts, restock, removeExpired } from './core/inventory.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -115,6 +116,25 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     const audio = await ai.speak(String(req.body?.text || ''), String(req.body?.lang || 'en'));
     if (!audio) throw Object.assign(new Error('Voice not available'), { status: 501 });
     return { audio, mimeType: 'audio/mpeg' };
+  }));
+
+  // Stock and expiry alerts for the owner (?lang=hinglish|hi|kn|en), and "maal aaya" restocking.
+  app.get('/api/owner/stock', wrap((req) => stockAlerts(store.state.products, { lang: String(req.query.lang || 'hinglish') })));
+  app.post('/api/products/:id/restock', wrap(async (req) => {
+    const p = engine.product(req.params.id);
+    if (!p) throw Object.assign(new Error('Product not found'), { status: 404 });
+    restock(p, req.body?.sku, req.body?.qty, req.body?.expires || null);
+    await search.setCatalogue(store.state.products);
+    store.save();
+    return publicState();
+  }));
+  app.post('/api/products/:id/remove-expired', wrap(async (req) => {
+    const p = engine.product(req.params.id);
+    if (!p) throw Object.assign(new Error('Product not found'), { status: 404 });
+    removeExpired(p, req.body?.sku);
+    await search.setCatalogue(store.state.products);
+    store.save();
+    return publicState();
   }));
 
   // Festival stock tips for the owner, in their language (?lang=hinglish|hi|kn|en).
