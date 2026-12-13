@@ -176,6 +176,86 @@
   footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
   footer b { color: var(--w); }
 
+
+  /* owner story animation */
+  .story { background: var(--w); }
+  .story .wrap { display: grid; grid-template-columns: .85fr 1.15fr; gap: 44px; align-items: center; }
+  @media (max-width: 900px) { .story .wrap { grid-template-columns: 1fr; } }
+  .beats { list-style: none; display: grid; gap: 8px; margin-top: 24px; }
+  .beats li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; cursor: pointer; transition: background .3s, opacity .3s; opacity: .55; }
+  .beats li.on { background: var(--gxl); opacity: 1; }
+  .beats .bn { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--line); color: var(--mut); display: grid; place-items: center; font-weight: 800; font-size: 13px; transition: background .3s; }
+  .beats li.on .bn { background: var(--g); color: #fff; }
+  .beats b { display: block; font-size: 15.5px; }
+  .beats span { color: var(--mut); font-size: 14px; }
+  .beats .bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; display: none; }
+  .beats li.on .bar { display: block; }
+  .beats .bar i { display: block; height: 100%; width: 0; background: var(--amb); }
+  .dash { background: #0f2a23; border-radius: 26px; padding: 14px; box-shadow: 0 30px 70px rgba(7,61,49,.28); }
+  .dtop { display: flex; align-items: center; gap: 10px; color: #cfe7de; font-size: 13px; padding: 4px 6px 12px; }
+  .dtop .dots i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #2c4b42; margin-right: 5px; }
+  .dtop .tabs { margin-left: auto; display: flex; gap: 4px; }
+  .dtop .tabs span { padding: 4px 10px; border-radius: 999px; transition: background .3s, color .3s; }
+  .dtop .tabs span.on { background: var(--amb); color: #2b1600; font-weight: 700; }
+  .dscreen { background: var(--bg); border-radius: 16px; height: 430px; position: relative; overflow: hidden; }
+  .scene { position: absolute; inset: 0; padding: 18px; opacity: 0; transform: translateX(24px); transition: opacity .5s, transform .5s; pointer-events: none; }
+  .scene.on { opacity: 1; transform: none; }
+  .toast { display: flex; gap: 10px; align-items: center; background: var(--g); color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 650; transform: translateY(-60px); transition: transform .5s cubic-bezier(.2,.9,.3,1.3); }
+  .scene.on .toast { transform: none; }
+  .ocard { margin-top: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .ocard .hd { display: flex; justify-content: space-between; font-size: 13px; color: var(--mut); margin-bottom: 8px; }
+  .ocard .hd b { color: var(--ink); font-size: 15px; }
+  .li { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+  .scene.on .li { opacity: 1; transform: none; }
+  .li.flag { background: var(--ambl); margin: 2px -8px; padding: 6px 8px; border-radius: 8px; border: 0; }
+  .li.flag small { color: var(--ambd); font-weight: 700; }
+  .otot { display: flex; justify-content: space-between; font-weight: 800; padding-top: 8px; font-size: 15px; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .actions span { flex: 1; text-align: center; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--gl); color: var(--g); }
+  .actions span.go { background: var(--g); color: #fff; position: relative; overflow: hidden; }
+  .actions span.go.tap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.6); transform: translate(-50%,-50%); animation: ripple .7s ease-out; }
+  @keyframes ripple { to { width: 260px; height: 260px; opacity: 0; } }
+  .status { margin-top: 12px; display: grid; gap: 8px; }
+  .st { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; opacity: 0; transform: translateX(-10px); transition: opacity .4s, transform .4s; }
+  .scene.on .st { opacity: 1; transform: none; }
+  .st .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--gl); flex: none; }
+  .st.paid { background: var(--gl); border-color: transparent; font-weight: 750; color: var(--g); }
+  .stock { display: grid; gap: 9px; margin-top: 12px; }
+  .srow { display: grid; grid-template-columns: 110px 1fr 70px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .meter { height: 10px; background: var(--line); border-radius: 6px; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 6px; background: var(--gm); width: var(--from); transition: width 1.4s ease; }
+  .scene.on .meter i { width: var(--to); }
+  .meter i.low { background: var(--amb); } .meter i.out { background: #C0392B; }
+  .chip { font-size: 11.5px; font-weight: 750; padding: 3px 8px; border-radius: 999px; text-align: center; }
+  .chip.ok { background: var(--gl); color: var(--g); } .chip.low { background: var(--ambl); color: var(--ambd); } .chip.out { background: #FBE3E0; color: #9B2C21; }
+  .alerts { display: grid; gap: 8px; margin-top: 14px; }
+  .al { display: flex; gap: 10px; align-items: center; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; background: #fff; border-left: 4px solid var(--amb); opacity: 0; transition: opacity .4s; }
+  .scene.on .al { opacity: 1; }
+  .al.red { border-color: #C0392B; }
+  .al .spk { margin-left: auto; color: var(--g); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+  .kpis { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .kpi b { display: block; font-size: 20px; color: var(--g); }
+  .kpi span { font-size: 12px; color: var(--mut); }
+  .kpi .up { color: var(--gm); font-weight: 750; font-size: 12px; }
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 150px; margin-top: 14px; padding: 10px 12px 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .chart div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 11px; color: var(--mut); }
+  .chart div i { width: 100%; max-width: 34px; border-radius: 6px 6px 0 0; background: var(--gl); height: 0; transition: height 1s cubic-bezier(.2,.8,.2,1); }
+  .chart div i.cur { background: var(--g); }
+  .scene.on .chart div i { height: var(--h); }
+  .insight { margin-top: 10px; background: var(--ambl); color: var(--ambd); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; opacity: 0; transition: opacity .5s 1.2s; }
+  .scene.on .insight { opacity: 1; }
+  .fest { margin-top: 12px; display: grid; gap: 8px; }
+  .fcard { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .scene.on .fcard { opacity: 1; transform: none; }
+  .fcard b { display: block; } .fcard span { color: var(--mut); font-size: 13.5px; }
+  .fcard .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .fcard .pills em { font-style: normal; font-size: 12.5px; background: var(--gl); color: var(--g); padding: 4px 9px; border-radius: 999px; font-weight: 650; }
+  .voicebar { position: absolute; left: 18px; right: 18px; bottom: 16px; display: flex; gap: 10px; align-items: center; background: var(--g); color: #fff; border-radius: 12px; padding: 9px 12px; font-size: 13px; opacity: 0; transition: opacity .4s 1.6s; }
+  .scene.on .voicebar { opacity: 1; }
+  .voicebar .bars i { background: var(--amb); }
+  @media (prefers-reduced-motion: reduce) { .scene, .li, .st, .al, .fcard, .meter i, .chart div i { transition: none !important; } }
+
   .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
   .reveal.in { opacity: 1; transform: none; }
 </style>
@@ -291,6 +371,86 @@
   </div>
 </section>
 
+<section class="story" id="owner">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow reveal" data-i="soEy">See it from the shop owner's side</div>
+      <h2 class="reveal" data-i="soH">One order, start to finish. Then the insights.</h2>
+      <p class="lead reveal" data-i="soP">What the owner sees on their phone, from the moment a customer speaks.</p>
+      <ol class="beats" id="beats">
+        <li data-s="0"><span class="bn">1</span><div><b data-i="b1h">A new order arrives</b><span data-i="b1p">Already a bill: items, quantities, shop prices. Guesses are flagged.</span><div class="bar"><i></i></div></div></li>
+        <li data-s="1"><span class="bn">2</span><div><b data-i="b2h">Approve in one tap</b><span data-i="b2p">The bill and UPI link go to the customer. Payment is marked automatically.</span><div class="bar"><i></i></div></div></li>
+        <li data-s="2"><span class="bn">3</span><div><b data-i="b3h">Stock updates itself</b><span data-i="b3p">Every order is deducted. Low, out-of-stock and expiring items are flagged, and read aloud.</span><div class="bar"><i></i></div></div></li>
+        <li data-s="3"><span class="bn">4</span><div><b data-i="b4h">The week, in one look</b><span data-i="b4p">Sales vs last week, busiest day, best sellers, and what customers asked for that you don't stock.</span><div class="bar"><i></i></div></div></li>
+        <li data-s="4"><span class="bn">5</span><div><b data-i="b5h">Ready for the festival</b><span data-i="b5p">What to stock before the next festival, based on what this shop sells.</span><div class="bar"><i></i></div></div></li>
+      </ol>
+    </div>
+
+    <div class="dash reveal" aria-hidden="true">
+      <div class="dtop"><span class="dots"><i></i><i></i><i></i></span> Sharma Kirana · Owner
+        <span class="tabs"><span data-t="0">Orders</span><span data-t="2">Stock</span><span data-t="3">This week</span><span data-t="4">Festivals</span></span></div>
+      <div class="dscreen">
+        <div class="scene" data-s="0">
+          <div class="toast">🔔 Naya order: Mrs. Rao · Jayanagar 4th Block</div>
+          <div class="ocard">
+            <div class="hd"><b>Order #A17</b><span>via Gemini Live call · 10:42 AM</span></div>
+            <div class="li" style="transition-delay:.5s"><span>Sona Masoori Chawal · 2 kg</span><span>₹130</span></div>
+            <div class="li" style="transition-delay:.7s"><span>Ande · 12</span><span>₹84</span></div>
+            <div class="li" style="transition-delay:.9s"><span>Amul Paneer 200 g · 2</span><span>₹180</span></div>
+            <div class="li flag" style="transition-delay:1.1s"><span>Sugar · 1 kg <small>⚠ "thodi cheeni": 1 kg assumed</small></span><span>₹43</span></div>
+            <div class="otot"><span>Total</span><span>₹437</span></div>
+            <div class="actions"><span>✎ Edit by voice</span><span class="go" id="goBtn">✓ Confirm</span></div>
+          </div>
+        </div>
+        <div class="scene" data-s="1">
+          <div class="toast">✓ Bill sent with UPI link</div>
+          <div class="status">
+            <div class="st" style="transition-delay:.3s"><span class="ic">🧾</span> Order #A17 confirmed · ₹437</div>
+            <div class="st" style="transition-delay:.8s"><span class="ic">📲</span> UPI link sent to Mrs. Rao</div>
+            <div class="st" style="transition-delay:1.6s"><span class="ic">⏳</span> Waiting for payment…</div>
+            <div class="st paid" style="transition-delay:2.6s"><span class="ic">✅</span> Paid ₹437 via UPI · straight to Sharma Kirana's account</div>
+            <div class="st" style="transition-delay:3.2s"><span class="ic">💬</span> Customer told: "Payment mil gaya, dhanyavaad!"</div>
+          </div>
+        </div>
+        <div class="scene" data-s="2">
+          <div class="toast" style="background:var(--amb);color:#2b1600">📦 Stock updated after order #A17</div>
+          <div class="stock">
+            <div class="srow"><span>Amul Paneer</span><div class="meter"><i class="low" style="--from:40%;--to:12%"></i></div><span class="chip low">2 left</span></div>
+            <div class="srow"><span>Ande</span><div class="meter"><i style="--from:70%;--to:55%"></i></div><span class="chip ok">48 pcs</span></div>
+            <div class="srow"><span>Sona Masoori</span><div class="meter"><i style="--from:62%;--to:50%"></i></div><span class="chip ok">18 kg</span></div>
+            <div class="srow"><span>Maggi</span><div class="meter"><i class="out" style="--from:8%;--to:0%"></i></div><span class="chip out">Out</span></div>
+          </div>
+          <div class="alerts">
+            <div class="al red" style="transition-delay:1.2s">🚫 Maggi khatam ho gaya. 3 customers asked today. <span class="spk">🔊 Listen</span></div>
+            <div class="al" style="transition-delay:1.6s">⏰ Paneer kal expire hoga (4 packs). Pehle yeh bechiye. <span class="spk">🔊 Listen</span></div>
+          </div>
+          <div class="voicebar"><span class="bars"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span> "Maggi khatam hai, aur paneer kal expire hoga."</div>
+        </div>
+        <div class="scene" data-s="3">
+          <div class="kpis">
+            <div class="kpi"><b>₹14,974</b><span>This week</span> <span class="up">▲ 5%</span></div>
+            <div class="kpi"><b>70</b><span>Orders</span> <span class="up">▲ 5</span></div>
+            <div class="kpi"><b>12</b><span>Repeat customers</span></div>
+          </div>
+          <div class="chart">
+            <div><i style="--h:55%"></i>Mon</div><div><i style="--h:48%;transition-delay:.1s"></i>Tue</div><div><i style="--h:62%;transition-delay:.2s"></i>Wed</div><div><i style="--h:58%;transition-delay:.3s"></i>Thu</div><div><i style="--h:74%;transition-delay:.4s"></i>Fri</div><div><i class="cur" style="--h:92%;transition-delay:.5s"></i>Sat</div><div><i style="--h:66%;transition-delay:.6s"></i>Sun</div>
+          </div>
+          <div class="insight">💡 Saturday is your busiest day (6–8 PM). Best sellers: milk, eggs, paneer. Customers asked for <b>Maggi</b> 9 times and <b>oat milk</b> 4 times. Reorder: 2 cartons Maggi, 30 paneer.</div>
+        </div>
+        <div class="scene" data-s="4">
+          <div class="toast" style="background:#8A4B00">🪔 Makar Sankranti in 32 days</div>
+          <div class="fest">
+            <div class="fcard" style="transition-delay:.4s"><b>Stock up</b><span>Demand usually rises before Sankranti.</span><div class="pills"><em>Til (sesame)</em><em>Gud (jaggery)</em><em>Peanuts</em><em>Dry coconut</em></div></div>
+            <div class="fcard" style="transition-delay:.8s"><b>From your own sales</b><span>Ghee and rice sold 20% more in the weeks before last festival. Keep extra.</span></div>
+            <div class="fcard" style="transition-delay:1.2s"><b>Christmas · in 12 days</b><span>Cake, cocoa, dry fruits, candles.</span></div>
+          </div>
+          <div class="voicebar"><span class="bars"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i></span> ಸಂಕ್ರಾಂತಿ ಬರುತ್ತಿದೆ: ಎಳ್ಳು, ಬೆಲ್ಲ ಹೆಚ್ಚು ಇಡಿ.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="insights">
   <div class="wrap">
     <div class="eyebrow reveal" data-i="inEy">Business assistant</div>
@@ -382,6 +542,12 @@
 <script>
 const T = {
   hi: {
+    soEy: 'दुकानदार की नज़र से देखिए', soH: 'एक ऑर्डर, शुरू से आख़िर तक। फिर इनसाइट्स।', soP: 'ग्राहक के बोलते ही दुकानदार अपने फ़ोन पर क्या देखता है।',
+    b1h: 'नया ऑर्डर आता है', b1p: 'पहले से बना बिल: सामान, मात्रा, दुकान के दाम। अंदाज़े अलग से दिखते हैं।',
+    b2h: 'एक टैप में मंज़ूरी', b2p: 'बिल और UPI लिंक ग्राहक को जाते हैं। पेमेंट अपने-आप दर्ज होता है।',
+    b3h: 'स्टॉक अपने-आप अपडेट', b3p: 'हर ऑर्डर घटता है। कम, खत्म और एक्सपायर होने वाला सामान दिखता है, और सुनाया जाता है।',
+    b4h: 'पूरा हफ़्ता, एक नज़र में', b4p: 'पिछले हफ़्ते से तुलना, सबसे व्यस्त दिन, सबसे ज़्यादा बिकने वाले, और ग्राहकों ने जो माँगा पर आपके पास नहीं।',
+    b5h: 'त्योहार के लिए तैयार', b5p: 'अगले त्योहार से पहले क्या रखें — इस दुकान की बिक्री के हिसाब से।',
     navDemo: 'लाइव डेमो देखें', pill: 'भारत की मोहल्ले की किराना दुकानों के लिए',
     h1: 'आपकी किराना दुकान, अब <span>आपकी भाषा में जवाब देती है।</span>',
     sub: 'ग्राहक बस बोलकर ऑर्डर करते हैं — हिंग्लिश, हिंदी या कन्नड़ में। दुकान को मिलता है जाँचा हुआ बिल, सीधे अपने UPI में पेमेंट, और एक सहायक जो स्टॉक पर नज़र रखता है। कोई कमीशन नहीं।',
@@ -418,6 +584,12 @@ const T = {
     ok: 'धन्यवाद! हम जल्द आपसे संपर्क करेंगे।', err: 'कृपया सारी जानकारी सही भरें।', fail: 'अभी भेज नहीं पाए। थोड़ी देर बाद फिर कोशिश करें।', badge: 'ज़्यादातर दुकानें',
   },
   kn: {
+    soEy: 'ಅಂಗಡಿ ಮಾಲೀಕರ ದೃಷ್ಟಿಯಿಂದ ನೋಡಿ', soH: 'ಒಂದು ಆರ್ಡರ್, ಆರಂಭದಿಂದ ಕೊನೆಯವರೆಗೆ. ನಂತರ ಒಳನೋಟಗಳು.', soP: 'ಗ್ರಾಹಕರು ಮಾತನಾಡಿದ ಕ್ಷಣದಿಂದ ಮಾಲೀಕರು ತಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಏನು ನೋಡುತ್ತಾರೆ.',
+    b1h: 'ಹೊಸ ಆರ್ಡರ್ ಬರುತ್ತದೆ', b1p: 'ಈಗಾಗಲೇ ಬಿಲ್ ಸಿದ್ಧ: ವಸ್ತುಗಳು, ಪ್ರಮಾಣ, ಅಂಗಡಿಯ ಬೆಲೆ. ಊಹೆಗಳನ್ನು ಗುರುತಿಸಲಾಗುತ್ತದೆ.',
+    b2h: 'ಒಂದು ಟ್ಯಾಪ್‌ನಲ್ಲಿ ಒಪ್ಪಿಗೆ', b2p: 'ಬಿಲ್ ಮತ್ತು UPI ಲಿಂಕ್ ಗ್ರಾಹಕರಿಗೆ ಹೋಗುತ್ತದೆ. ಪಾವತಿ ತಾನಾಗಿಯೇ ದಾಖಲಾಗುತ್ತದೆ.',
+    b3h: 'ಸ್ಟಾಕ್ ತಾನಾಗಿಯೇ ಅಪ್‌ಡೇಟ್', b3p: 'ಪ್ರತಿ ಆರ್ಡರ್ ಕಳೆಯಲಾಗುತ್ತದೆ. ಕಡಿಮೆ, ಮುಗಿದ ಮತ್ತು ಅವಧಿ ಮುಗಿಯುವ ವಸ್ತುಗಳನ್ನು ಗುರುತಿಸಿ ಓದಿ ಹೇಳಲಾಗುತ್ತದೆ.',
+    b4h: 'ಇಡೀ ವಾರ, ಒಂದೇ ನೋಟದಲ್ಲಿ', b4p: 'ಕಳೆದ ವಾರದೊಂದಿಗೆ ಹೋಲಿಕೆ, ಹೆಚ್ಚು ಜನಸಂದಣಿಯ ದಿನ, ಹೆಚ್ಚು ಮಾರಾಟವಾದವು, ಮತ್ತು ಗ್ರಾಹಕರು ಕೇಳಿದ್ದು ಆದರೆ ನಿಮ್ಮಲ್ಲಿ ಇಲ್ಲದ್ದು.',
+    b5h: 'ಹಬ್ಬಕ್ಕೆ ಸಿದ್ಧ', b5p: 'ಮುಂದಿನ ಹಬ್ಬದ ಮೊದಲು ಏನು ಇಡಬೇಕು — ಈ ಅಂಗಡಿಯ ಮಾರಾಟದ ಆಧಾರದ ಮೇಲೆ.',
     navDemo: 'ಲೈವ್ ಡೆಮೊ ನೋಡಿ', pill: 'ಭಾರತದ ನೆರೆಹೊರೆಯ ಕಿರಾಣಿ ಅಂಗಡಿಗಳಿಗಾಗಿ',
     h1: 'ನಿಮ್ಮ ಕಿರಾಣಿ ಅಂಗಡಿ, ಈಗ <span>ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲೇ ಉತ್ತರಿಸುತ್ತದೆ.</span>',
     sub: 'ಗ್ರಾಹಕರು ಮಾತನಾಡಿಯೇ ಆರ್ಡರ್ ಮಾಡುತ್ತಾರೆ — ಹಿಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ. ಅಂಗಡಿಗೆ ಪರಿಶೀಲಿಸಿದ ಬಿಲ್, ನೇರವಾಗಿ ತನ್ನ UPI ಗೆ ಹಣ, ಮತ್ತು ಸ್ಟಾಕ್ ಮೇಲೆ ಕಣ್ಣಿಡುವ ಸಹಾಯಕ ಸಿಗುತ್ತದೆ. ಯಾವುದೇ ಕಮಿಷನ್ ಇಲ್ಲ.',
@@ -471,6 +643,38 @@ try { const saved = localStorage.getItem('bo-lang'); if (saved && T[saved]) setL
 
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+
+// Owner story: cycles through the scenes; click a step to jump.
+(() => {
+  const beats = [...document.querySelectorAll('#beats li')];
+  const scenes = [...document.querySelectorAll('.scene')];
+  const tabs = [...document.querySelectorAll('.dtop .tabs span')];
+  const DUR = [5200, 5200, 5600, 6000, 5400];
+  let i = 0, timer = null;
+  function show(n) {
+    i = n;
+    scenes.forEach((s) => s.classList.toggle('on', Number(s.dataset.s) === n));
+    beats.forEach((b) => {
+      const on = Number(b.dataset.s) === n;
+      b.classList.toggle('on', on);
+      const bar = b.querySelector('.bar i');
+      bar.style.transition = 'none'; bar.style.width = '0';
+      if (on) { void bar.offsetWidth; bar.style.transition = `width ${DUR[n]}ms linear`; bar.style.width = '100%'; }
+    });
+    const tabFor = n <= 1 ? 0 : n;
+    tabs.forEach((t) => t.classList.toggle('on', Number(t.dataset.t) === tabFor));
+    const go = document.getElementById('goBtn');
+    go.classList.remove('tap');
+    if (n === 0) setTimeout(() => { if (i === 0) go.classList.add('tap'); }, DUR[0] - 900);
+    clearTimeout(timer);
+    timer = setTimeout(() => show((i + 1) % scenes.length), DUR[n]);
+  }
+  beats.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.s))));
+  const dash = document.querySelector('.dash');
+  let started = false;
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; show(0); } }, { threshold: 0.3 }).observe(dash);
+})();
 
 const form = document.getElementById('pilotForm');
 const msg = document.getElementById('formMsg');
