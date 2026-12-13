@@ -62,12 +62,16 @@ export function findRecipe(dish) {
   return best && best.score >= 0.75 ? best.recipe : null;
 }
 
+// Pantry items: one pack lasts many meals, so they are not multiplied for more people.
+const PANTRY = new Set(['lal mirch', 'haldi', 'garam masala', 'jeera', 'namak', 'sugar', 'chai patti']);
+
 /** Built-in ingredients scaled to the number of people, as parser-style segments. */
 export function builtinIngredients(dish, servings) {
   const r = findRecipe(dish);
   if (!r) return null;
   const k = servings ? servings / r.serves : 1;
   const segs = r.items.map(([item, qty, unit]) => {
+    if (PANTRY.has(item)) return { item, qty, unit, qtyExplicit: true };
     // Count-like units round up to whole packs/pieces; weights scale and are rounded.
     const scaled = ['pc', 'pack'].includes(unit) ? Math.max(1, Math.ceil(qty * k)) : Math.max(qty * k, unit === 'kg' || unit === 'l' ? 0.25 : 50);
     return { item, qty: Number(scaled.toFixed(2)), unit, qtyExplicit: true };

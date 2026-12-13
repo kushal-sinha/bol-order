@@ -43,3 +43,11 @@ test('"nahi" cancels the suggested list', async () => {
   assert.equal(engine.openOrder(), undefined);
   assert.match(last().text, /order nahi kiya/);
 });
+
+test('more people means more food, but spices stay at one pack', () => {
+  const four = builtinIngredients('paneer butter masala', 4).segs;
+  const eight = builtinIngredients('paneer butter masala', 8).segs;
+  const q = (segs, item) => segs.find((s) => s.item === item).qty;
+  assert.equal(q(eight, 'paneer'), 2 * q(four, 'paneer'));
+  assert.equal(q(eight, 'garam masala'), q(four, 'garam masala'));
+});
