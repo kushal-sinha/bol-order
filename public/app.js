@@ -1,4 +1,4 @@
-import { SpeechInput, RecorderInput, speechSupported, recorderSupported, speak } from './voice.js';
+import { SpeechInput, RecorderInput, speechSupported, recorderSupported, speak, stopReplyVoice } from './voice.js';
 import { LiveCall, liveSupported } from './live.js';
 import { HandsFreeCall, handsFreeSupported } from './handsfree.js';
 
@@ -254,7 +254,9 @@ function renderChat() {
   // Read new shop replies aloud.
   const fresh = thread.slice(ui.spokenUpTo).filter((m) => m.from === 'shop');
   ui.spokenUpTo = thread.length;
-  if (fresh.length && ui.interacted && !ui.live) {
+  // Never read chat aloud during a Gemini Live call or just after one: Gemini already said it.
+  const nearCall = ui.live || live?.active || Date.now() - (ui.liveEndedAt || 0) < 20000;
+  if (fresh.length && ui.interacted && !nearCall) {
     speak(replyText(fresh), $('ttsToggle').checked);
   }
 }
@@ -709,6 +711,8 @@ async function startLive() {
   if (!gemini && !handsFreeSupported()) { toast('Talk live needs Chrome or Edge with a microphone. You can still type or hold the mic.'); return; }
   ui.interacted = true;
   ui.live = true;
+  try { speechSynthesis?.cancel?.(); } catch {}
+  stopReplyVoice();
   ui.liveMode = gemini ? 'gemini' : 'handsfree';
   speechSynthesis?.cancel?.();
   $('liveCaptions').replaceChildren();
@@ -786,6 +790,7 @@ function handsFreeTurn(text, at) {
 function stopLive() { live?.stop('Call ended'); }
 function endLiveUi() {
   ui.live = false;
+  ui.liveEndedAt = Date.now();
   $('customer').classList.remove('in-call');
   $('liveBtn').classList.remove('on');
   $('liveBtn').lastElementChild.textContent = 'Talk live';

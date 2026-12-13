@@ -116,19 +116,24 @@ export class RecorderInput {
 
 /** Reads short replies aloud in the Gemini voice; the browser's voice only if that fails. */
 let replyAudio = null;
+/** Stop a reply that is playing (used when a live call starts). */
+let replyGen = 0;
+export function stopReplyVoice() { replyGen += 1; replyAudio?.pause(); replyAudio = null; try { speechSynthesis?.cancel?.(); } catch {} }
 export async function speak(text, enabled) {
   if (!enabled || !text) return;
   try { speechSynthesis?.cancel?.(); } catch {}
   replyAudio?.pause();
+  const gen = ++replyGen;
   const lang = /[\u0C80-\u0CFF]/.test(text) ? 'kn' : /[\u0900-\u097F]/.test(text) ? 'hi' : 'hinglish';
   try {
     const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) });
     if (!res.ok) throw new Error('tts');
     const r = await res.json();
+    if (gen !== replyGen) return;
     replyAudio = new Audio(`data:${r.mimeType};base64,${r.audio}`);
     await replyAudio.play();
   } catch {
-    browserSpeak(text);
+    if (gen === replyGen) browserSpeak(text);
   }
 }
 
