@@ -9,6 +9,7 @@ import { Gemini } from './ai/gemini.js';
 import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
 import { PaymentService, renderPayPage } from './payments/service.js';
 import { attachLive, LiveTools, liveAvailable } from './ai/live.js';
+import { festivalTips } from './core/festivals.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -108,6 +109,8 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
   }));
   // Hands-free calls (no Gemini) end with "bas, order bhej do": send the draft to the owner.
   const liveTools = new LiveTools({ engine, search, store });
+  // Festival stock tips for the owner, in their language (?lang=hinglish|hi|kn|en).
+  app.get('/api/owner/festivals', wrap(async (req) => ({ festivals: await festivalTips({ lang: String(req.query.lang || 'hinglish'), search }) })));
   app.post('/api/customer/finish', wrap(async () => ({ result: (await liveTools.call('finish_order')).result, state: publicState() })));
   app.post('/api/customer/unclear', wrap(() => { engine.customerUnclear(); return publicState(); }));
 

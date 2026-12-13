@@ -301,3 +301,19 @@ table.products td { padding: 9px 6px; border-bottom: 1px solid var(--line); vert
 .customer.in-call .composer, .customer.in-call .suggest { display: none; }
 .chat-head .tts span { white-space: nowrap; }
 @media (max-width: 520px) { .live-btn span { display: none; } .live-btn { padding: 7px; } }
+
+/* ---------- festival stock tips ---------- */
+.fest { display: grid; gap: 14px; padding: 4px 2px; }
+.fest-langs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.chip-btn { border: 1px solid var(--green-600); background: #fff; color: var(--green-700); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip-btn.on { background: var(--green-700); color: #fff; }
+.fest-card { border: 1px solid var(--line, #e4e7ec); border-radius: 12px; padding: 14px 16px; background: #fff; display: grid; gap: 10px; }
+.fest-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fest-head h3 { margin: 0; font-size: 17px; }
+.fest-days { background: #fdf0db; color: #7a4505; font-weight: 700; font-size: 13px; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.fest-msg { margin: 0; font-size: 15px; line-height: 1.5; }
+.fest-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.fest-cols h4 { margin: 0 0 4px; font-size: 13px; color: var(--green-800); }
+.fest-cols ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; font-size: 14px; }
+.fest-cols li.warn { color: #b3261e; }
+.fest-card .btn { justify-self: start; }

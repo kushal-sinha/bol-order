@@ -51,3 +51,14 @@ test('more people means more food, but spices stay at one pack', () => {
   assert.equal(q(eight, 'paneer'), 2 * q(four, 'paneer'));
   assert.equal(q(eight, 'garam masala'), q(four, 'garam masala'));
 });
+
+test('festival tips: upcoming festival in the owner\'s language, with the shop\'s own items', async () => {
+  const { festivalTips } = await import('../server/core/festivals.js');
+  const { engine } = await fresh();
+  const tips = await festivalTips({ now: new Date('2026-12-13T10:00:00+05:30'), lang: 'hi', search: { search: (q, o) => engine.search.search(q, o) } });
+  assert.equal(tips[0].id, 'christmas');
+  assert.equal(tips[0].days, 12);
+  assert.match(tips[0].message, /दिन में आ रहा है/);
+  assert.ok(tips[0].have.some((x) => x.name === 'Amul Fresh Cream'));
+  assert.ok(tips[0].add.includes('मैदा'));
+});

@@ -280,7 +280,47 @@ function renderOwner() {
   const body = $('ownerBody');
   if (ui.ownerTab === 'orders') body.replaceChildren(renderOrders());
   else if (ui.ownerTab === 'catalogue') body.replaceChildren(renderCatalogue());
+  else if (ui.ownerTab === 'festivals') body.replaceChildren(renderFestivals());
   else body.replaceChildren(renderInbox());
+}
+
+// ---------- festival stock tips (owner) ----------
+const FEST_LANGS = [['hinglish', 'Hinglish'], ['hi', 'हिंदी'], ['kn', 'ಕನ್ನಡ'], ['en', 'English']];
+async function loadFestivals(lang = ui.festLang || 'hinglish') {
+  ui.festLang = lang;
+  try { ui.festivals = (await api(`/api/owner/festivals?lang=${lang}`)).festivals; } catch { ui.festivals = []; }
+  $('countFest').textContent = ui.festivals.length ? '!' : '';
+  if (ui.ownerTab === 'festivals') renderOwner();
+}
+/** Read a tip aloud in the chosen language's voice when the browser has one. */
+function speakIn(text, lang) {
+  if (!('speechSynthesis' in window)) return;
+  const want = { hi: 'hi-IN', kn: 'kn-IN', en: 'en-IN', hinglish: 'en-IN' }[lang] || 'en-IN';
+  const u = new SpeechSynthesisUtterance(text.replace(/₹/g, 'rupees '));
+  const voices = speechSynthesis.getVoices();
+  u.voice = voices.find((v) => v.lang === want) || voices.find((v) => v.lang.startsWith(want.slice(0, 2))) || voices.find((v) => v.lang === 'en-IN') || null;
+  u.lang = u.voice?.lang || want;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function festText(f) {
+  return `${f.message} ${f.have.map((x) => x.name).concat(f.add).join(', ')}.`;
+}
+function renderFestivals() {
+  const langs = h('div', { class: 'fest-langs', role: 'group', 'aria-label': 'Language' },
+    FEST_LANGS.map(([code, label]) => h('button', { type: 'button', class: `chip-btn ${ui.festLang === code ? 'on' : ''}`, onclick: () => loadFestivals(code) }, label)));
+  const list = ui.festivals;
+  if (!list) { loadFestivals(); return h('div', { class: 'empty' }, 'Loading festival tips…'); }
+  if (!list.length) return h('div', null, langs, h('div', { class: 'empty' }, h('strong', null, 'No festivals in the next 45 days'), 'Tips appear here a few weeks before each festival.'));
+  return h('div', { class: 'fest' }, langs, list.map((f) => h('section', { class: 'fest-card' },
+    h('div', { class: 'fest-head' },
+      h('div', null, h('h3', null, f.name), h('small', { class: 'muted' }, `${new Date(f.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}${f.approx ? ` · ${f.labels.approx}` : ''}`)),
+      h('span', { class: 'fest-days' }, f.days === 0 ? 'Today' : `${f.days} days`)),
+    h('p', { class: 'fest-msg' }, f.message),
+    h('div', { class: 'fest-cols' },
+      h('div', null, h('h4', null, f.labels.have), h('ul', null, f.have.map((x) => h('li', { class: x.inStock ? '' : 'warn' }, x.name, x.price != null ? h('span', { class: 'muted' }, ` · ₹${x.price}`) : null, x.inStock ? null : h('em', null, ` · ${f.labels.restock}`))))),
+      h('div', null, h('h4', null, f.labels.add), h('ul', null, f.add.map((a) => h('li', null, a))))),
+    h('button', { type: 'button', class: 'btn small', onclick: () => speakIn(festText(f), ui.festLang) }, '🔊 Listen'))));
 }
 
 function renderOrders() {
@@ -660,6 +700,7 @@ async function boot() {
   $('tabCustomer').onclick = () => setView('customer');
   $('tabOwner').onclick = () => setView('owner');
   document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => { ui.ownerTab = t.dataset.tab; renderOwner(); }; });
+  loadFestivals();
   $('composer').addEventListener('submit', (e) => {
     e.preventDefault();
     ui.interacted = true;
