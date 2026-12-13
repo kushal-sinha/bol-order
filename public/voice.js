@@ -114,9 +114,26 @@ export class RecorderInput {
   }
 }
 
-/** Reads short replies aloud, preferring an Indian English / Hindi voice. */
-export function speak(text, enabled) {
-  if (!enabled || !('speechSynthesis' in window) || !text) return;
+/** Reads short replies aloud in the Gemini voice; the browser's voice only if that fails. */
+let replyAudio = null;
+export async function speak(text, enabled) {
+  if (!enabled || !text) return;
+  try { speechSynthesis?.cancel?.(); } catch {}
+  replyAudio?.pause();
+  const lang = /[\u0C80-\u0CFF]/.test(text) ? 'kn' : /[\u0900-\u097F]/.test(text) ? 'hi' : 'hinglish';
+  try {
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) });
+    if (!res.ok) throw new Error('tts');
+    const r = await res.json();
+    replyAudio = new Audio(`data:${r.mimeType};base64,${r.audio}`);
+    await replyAudio.play();
+  } catch {
+    browserSpeak(text);
+  }
+}
+
+function browserSpeak(text) {
+  if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/₹/g, 'rupees ').replace(/×/g, ' times '));
   const voices = speechSynthesis.getVoices();
   u.voice = voices.find((v) => v.lang === 'en-IN') || voices.find((v) => v.lang === 'hi-IN') || null;
