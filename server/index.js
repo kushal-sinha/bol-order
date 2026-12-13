@@ -147,7 +147,7 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     if (ai.enabled && ai.reportTips && req.query.ai !== '0') {
       const key = `${lang}|${report.sales}|${report.orders}|${report.missed.map((m) => m.item).join(',')}`;
       try {
-        const tips = tipCache.get(key) || await Promise.race([ai.reportTips({ sales: report.sales, orders: report.orders, avgOrder: report.avgOrder, changeVsLastWeekPct: report.change, peakHours: report.peakHours, top: report.top.map((x) => x.name), askedButNotStocked: report.missed, didNotSell: report.slow, reorder: report.reorder, repeatCustomers: report.repeatCustomers }, lang), new Promise((r) => setTimeout(() => r(null), 9000))]);
+        const tips = tipCache.get(key) || await Promise.race([ai.reportTips({ salesThisWeekSoFar: `₹${report.sales.toLocaleString('en-IN')}`, salesLastWeekSameTime: `₹${(report.prevSales || 0).toLocaleString('en-IN')}`, orders: report.orders, avgOrder: `₹${report.avgOrder}`, changeVsLastWeekPct: report.change, peakHours: report.peakHours, top: report.top.map((x) => x.name), askedButNotStocked: report.missed, didNotSell: report.slow, reorder: report.reorder, repeatCustomers: report.repeatCustomers }, lang), new Promise((r) => setTimeout(() => r(null), 9000))]);
         if (tips?.length) { tipCache.set(key, tips); report.tips = tips; report.tipsBy = 'gemini'; }
       } catch { /* keep built-in tips */ }
     }

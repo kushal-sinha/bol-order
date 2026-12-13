@@ -34,56 +34,64 @@ function pick(r, arr, weights) {
   return arr.at(-1);
 }
 
-/** Two weeks of sample orders up to now. This week is busier than last week. */
+/**
+ * Two weeks of sample orders up to now. Last week mirrors this week with about one order
+ * in ten fewer, so the week-on-week growth is realistic (around +10%), not random noise.
+ */
 export function sampleHistory(products, now = new Date()) {
   const r = rng(20261213);
   const byId = new Map(products.map((p) => [p.id, p]));
   const orders = [];
+  const nowMs = new Date(now).getTime();
   const today = Date.parse(`${new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}T00:00:00+05:30`);
-  for (let d = 13; d >= 0; d--) {
-    const thisWeek = d <= 6;
-    const weekend = [0, 6].includes(new Date(today - d * DAY).getDay());
-    const n = Math.round((thisWeek ? 9 : 8) + (weekend ? 3 : 0) + r() * 3);
+  const makeOrder = (dayStart, hourMs, basket, missed, customer) => {
+    const lines = [];
+    for (const [pid, sku, count] of basket) {
+      const p = byId.get(pid);
+      const v = p?.variants.find((x) => x.sku === sku) || p?.variants[0];
+      if (!p || !v) continue;
+      lines.push({ productId: p.id, name: p.name, sku: v.sku, count, total: v.price * count });
+    }
+    return { sample: true, at: new Date(dayStart + hourMs).toISOString(), customer, lines, issues: missed ? [{ type: 'not_found', item: missed }] : [], total: lines.reduce((a, l) => a + l.total, 0) };
+  };
+  for (let d = 6; d >= 0; d--) {
+    const dayStart = today - d * DAY;
+    const weekend = [0, 6].includes(new Date(dayStart + 12 * 3600e3).getDay());
+    const n = Math.round(9 + (weekend ? 3 : 0) + r() * 3);
     for (let k = 0; k < n; k++) {
       // Morning (7–10) and evening (6–9 pm) rushes.
       const hour = r() < 0.45 ? 7 + Math.floor(r() * 3) : r() < 0.8 ? 18 + Math.floor(r() * 3) : 11 + Math.floor(r() * 6);
-      const at = today - d * DAY + hour * 3600e3 + Math.floor(r() * 3600e3);
-      if (at > new Date(now).getTime()) continue; // today: only orders before now
+      const hourMs = hour * 3600e3 + Math.floor(r() * 3600e3);
       const basket = pick(r, SAMPLE_BASKETS, WEIGHTS);
-      const lines = [];
-      for (const [pid, sku, count] of basket) {
-        const p = byId.get(pid);
-        const v = p?.variants.find((x) => x.sku === sku) || p?.variants[0];
-        if (!p || !v) continue;
-        const total = v.loose ? v.price * count : v.price * count;
-        lines.push({ productId: p.id, name: p.name, sku: v.sku, count, total });
-      }
-      const issues = r() < 0.12 ? [{ type: 'not_found', item: MISSED[Math.floor(r() * MISSED.length)] }] : [];
-      orders.push({ sample: true, at: new Date(at).toISOString(), customer: NAMES[Math.floor(r() * NAMES.length)], lines, issues, total: lines.reduce((a, l) => a + l.total, 0) });
+      const missed = r() < 0.12 ? MISSED[Math.floor(r() * MISSED.length)] : null;
+      const customer = NAMES[Math.floor(r() * NAMES.length)];
+      if (dayStart + hourMs <= nowMs) orders.push(makeOrder(dayStart, hourMs, basket, missed, customer));
+      // The same day last week: the same pattern, about one order in ten fewer.
+      if (k % 10 !== 9) orders.push(makeOrder(dayStart - 7 * DAY, hourMs, basket, missed, customer));
     }
   }
-  return orders;
+  return orders.sort((a, b) => a.at.localeCompare(b.at));
 }
 
 // ---------- the report ----------
 const T = {
   hinglish: {
-    sold: (s, o) => `Is hafte ₹${s.toLocaleString('en-IN')} ki bikri hui, ${o} orders.`, up: (p) => `Pichhle hafte se ${p}% zyada.`, down: (p) => `Pichhle hafte se ${p}% kam.`,
+    sold: (s, o) => `Is hafte ₹${s.toLocaleString('en-IN')} ki bikri hui, ${o} orders.`, up: (p, v) => `Pichhle hafte isi samay tak ₹${v.toLocaleString('en-IN')} thi, yaani ${p}% zyada.`, down: (p, v) => `Pichhle hafte isi samay tak ₹${v.toLocaleString('en-IN')} thi, yaani ${p}% kam.`,
     top: (a) => `Sabse zyada bika: ${a}.`, peak: (h) => `Sabse zyada orders ${h} ke beech aate hain.`, missed: (i, n) => `Customers ne ${n} baar "${i}" maanga, aap nahi rakhte. Rakhna shuru kariye.`,
     slow: (a) => `Is hafte nahi bika: ${a}. Kam mangaiye.`, reorder: (a) => `Agle hafte ke liye mangaiye: ${a}.`,
   },
   hi: {
-    sold: (s, o) => `इस हफ्ते ₹${s.toLocaleString('en-IN')} की बिक्री हुई, ${o} ऑर्डर।`, up: (p) => `पिछले हफ्ते से ${p}% ज़्यादा।`, down: (p) => `पिछले हफ्ते से ${p}% कम।`,
+    sold: (s, o) => `इस हफ्ते ₹${s.toLocaleString('en-IN')} की बिक्री हुई, ${o} ऑर्डर।`, up: (p, v) => `पिछले हफ्ते इसी समय तक ₹${v.toLocaleString('en-IN')} थी, यानी ${p}% ज़्यादा।`, down: (p, v) => `पिछले हफ्ते इसी समय तक ₹${v.toLocaleString('en-IN')} थी, यानी ${p}% कम।`,
     top: (a) => `सबसे ज़्यादा बिका: ${a}।`, peak: (h) => `सबसे ज़्यादा ऑर्डर ${h} के बीच आते हैं।`, missed: (i, n) => `ग्राहकों ने ${n} बार "${i}" मांगा, आप नहीं रखते। रखना शुरू कीजिए।`,
     slow: (a) => `इस हफ्ते नहीं बिका: ${a}। कम मंगाइए।`, reorder: (a) => `अगले हफ्ते के लिए मंगाइए: ${a}।`,
   },
   kn: {
-    sold: (s, o) => `ಈ ವಾರ ₹${s.toLocaleString('en-IN')} ಮಾರಾಟ ಆಗಿದೆ, ${o} ಆರ್ಡರ್‌ಗಳು.`, up: (p) => `ಕಳೆದ ವಾರಕ್ಕಿಂತ ${p}% ಹೆಚ್ಚು.`, down: (p) => `ಕಳೆದ ವಾರಕ್ಕಿಂತ ${p}% ಕಡಿಮೆ.`,
+    sold: (s, o) => `ಈ ವಾರ ₹${s.toLocaleString('en-IN')} ಮಾರಾಟ ಆಗಿದೆ, ${o} ಆರ್ಡರ್‌ಗಳು.`, up: (p, v) => `ಕಳೆದ ವಾರ ಇದೇ ಸಮಯಕ್ಕೆ ₹${v.toLocaleString('en-IN')} ಇತ್ತು, ಅಂದರೆ ${p}% ಹೆಚ್ಚು.`, down: (p, v) => `ಕಳೆದ ವಾರ ಇದೇ ಸಮಯಕ್ಕೆ ₹${v.toLocaleString('en-IN')} ಇತ್ತು, ಅಂದರೆ ${p}% ಕಡಿಮೆ.`,
     top: (a) => `ಹೆಚ್ಚು ಮಾರಾಟವಾದವು: ${a}.`, peak: (h) => `ಹೆಚ್ಚು ಆರ್ಡರ್‌ಗಳು ${h} ನಡುವೆ ಬರುತ್ತವೆ.`, missed: (i, n) => `ಗ್ರಾಹಕರು ${n} ಬಾರಿ "${i}" ಕೇಳಿದರು, ನೀವು ಇಡುವುದಿಲ್ಲ. ಇಡಲು ಶುರು ಮಾಡಿ.`,
     slow: (a) => `ಈ ವಾರ ಮಾರಾಟವಾಗಲಿಲ್ಲ: ${a}. ಕಡಿಮೆ ತರಿಸಿ.`, reorder: (a) => `ಮುಂದಿನ ವಾರಕ್ಕೆ ತರಿಸಿ: ${a}.`,
   },
   en: {
-    sold: (s, o) => `This week you sold ₹${s.toLocaleString('en-IN')} across ${o} orders.`, up: (p) => `${p}% more than last week.`, down: (p) => `${p}% less than last week.`,
+    sold: (s, o) => `This week you sold ₹${s.toLocaleString('en-IN')} across ${o} orders.`, up: (p, v) => `Last week by this time it was ₹${v.toLocaleString('en-IN')}, so ${p}% more.`, down: (p, v) => `Last week by this time it was ₹${v.toLocaleString('en-IN')}, so ${p}% less.`,
     top: (a) => `Best sellers: ${a}.`, peak: (h) => `Most orders come in between ${h}.`, missed: (i, n) => `Customers asked for "${i}" ${n} times, and you don't stock it. Start stocking it.`,
     slow: (a) => `Did not sell this week: ${a}. Order less.`, reorder: (a) => `Order for next week: ${a}.`,
   },
@@ -110,7 +118,9 @@ export function weeklyReport(state, { now = new Date(), lang = 'hinglish' } = {}
   const prevStart = start - 7 * DAY;
   const all = salesOrders(state);
   const week = all.filter((o) => { const x = Date.parse(o.at); return x >= start && x < end; });
-  const prev = all.filter((o) => { const x = Date.parse(o.at); return x >= prevStart && x < start; });
+  // Fair comparison: last week up to the same day and time as now (this week is not over yet).
+  const prevEnd = prevStart + (end - start);
+  const prev = all.filter((o) => { const x = Date.parse(o.at); return x >= prevStart && x < prevEnd; });
   const sum = (os) => Math.round(os.reduce((a, o) => a + (o.total || 0), 0));
   const sales = sum(week);
   const prevSales = sum(prev);
@@ -152,24 +162,24 @@ export function weeklyReport(state, { now = new Date(), lang = 'hinglish' } = {}
     if (!v) continue;
     const onShelf = available(v, now);
     const need = Math.ceil(it.qty * 1.1 - (v.loose ? onShelf / 1000 : onShelf));
-    if (need > 0) reorder.push({ name: it.name, qty: need, unit: v.loose ? 'kg' : 'packs' });
+    if (need > 0) reorder.push({ name: it.name, qty: need, unit: v.loose ? 'kg' : v.unit === 'pc' ? 'pcs' : 'packs' });
   }
 
   const repeat = (() => { const c = new Map(); for (const o of week) c.set(o.customer, (c.get(o.customer) || 0) + 1); return [...c.values()].filter((n) => n > 1).length; })();
 
   const tips = [
-    t.sold(sales, week.length) + (change === null ? '' : ` ${change >= 0 ? t.up(change) : t.down(-change)}`),
+    t.sold(sales, week.length) + (change === null ? '' : ` ${change >= 0 ? t.up(change, prevSales) : t.down(-change, prevSales)}`),
     top.length ? t.top(top.slice(0, 3).map((x) => x.name).join(', ')) : null,
     week.length ? t.peak(`${hourLabel(peak)}–${hourLabel((peak + 2) % 24)}`) : null,
     missed[0] ? t.missed(missed[0].item, missed[0].times) : null,
-    reorder.length ? t.reorder(reorder.slice(0, 3).map((x) => `${x.qty} ${x.unit === 'kg' ? 'kg' : ''} ${x.name}`.replace(/\s+/g, ' ')).join(', ')) : null,
+    reorder.length ? t.reorder(reorder.slice(0, 3).map((x) => `${x.qty} ${x.unit} ${x.name}`).join(', ')) : null,
     slow.length ? t.slow(slow.slice(0, 3).join(', ')) : null,
   ].filter(Boolean);
 
   return {
     from: istDate(start + 12 * 3600e3), to: istDate(end),
     includesSample: week.some((o) => o.sample),
-    sales, orders: week.length, avgOrder: week.length ? Math.round(sales / week.length) : 0, change, repeatCustomers: repeat,
+    sales, orders: week.length, avgOrder: week.length ? Math.round(sales / week.length) : 0, change, prevSales, prevOrders: prev.length, repeatCustomers: repeat,
     byDay, peakHours: week.length ? `${hourLabel(peak)}–${hourLabel((peak + 2) % 24)}` : null,
     top, slow, missed, reorder, tips,
   };

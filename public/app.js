@@ -308,7 +308,7 @@ function renderReport() {
   return h('div', { class: 'fest' }, langs,
     r.includesSample ? h('div', { class: 'rp-sample' }, 'Includes sample sales for the demo shop. Real confirmed orders are added automatically.') : null,
     h('div', { class: 'rp-stats' },
-      stat('Sales, last 7 days', rupees(r.sales), r.change === null ? null : `${r.change >= 0 ? '+' : ''}${r.change}% vs last week`),
+      stat('Sales this week', rupees(r.sales), r.change === null ? null : `${r.change >= 0 ? '+' : ''}${r.change}% vs ${rupees(r.prevSales)} last week by now`),
       stat('Orders', String(r.orders)),
       stat('Average order', rupees(r.avgOrder)),
       stat('Busiest time', r.peakHours || '–')),

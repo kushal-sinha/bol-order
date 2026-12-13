@@ -353,3 +353,6 @@ table.products td { padding: 9px 6px; border-bottom: 1px solid var(--line); vert
 .rp-bar small { font-size: 12px; color: #5b6470; }
 .rp-tips { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; }
 .rp-list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+
+/* Stock, This week and Festivals pages scroll inside the owner panel. */
+.owner-body > .fest, .owner-body > div:not(.orders) { overflow-y: auto; width: 100%; min-height: 0; padding: 12px 14px 20px; }
