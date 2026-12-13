@@ -9,6 +9,7 @@ import { Gemini } from './ai/gemini.js';
 import { DEMO_UPI_ID, isDemoUpiId, isValidUpiId } from './core/upi.js';
 import { PaymentService, renderPayPage } from './payments/service.js';
 import { attachLive, LiveTools, liveAvailable } from './ai/live.js';
+import { sendSms } from './payments/sms.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -129,7 +130,26 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     const { notes, changes } = await engine.ownerEdit(req.params.id, req.body?.text);
     return { notes, changes, state: publicState() };
   }));
-  app.post('/api/orders/:id/confirm', wrap(async (req) => { await engine.confirmOrder(req.params.id, req); return publicState(); }));
+  app.post('/api/orders/:id/confirm', wrap(async (req) => {
+    await engine.confirmOrder(req.params.id, req);
+    // Phone orders have no chat: the bill and payment link go by SMS.
+    const order = engine.order(req.params.id);
+    if (order?.channel === 'phone' && order.customer?.phone) {
+      const bill = [...store.state.thread].reverse().find((m) => m.kind === 'bill' && m.cart?.orderId === order.id);
+      const link = bill?.payment?.payUrl || bill?.payment?.link || '';
+      const r = await sendSms(order.customer.phone, `${store.state.shop?.name || 'Your kirana'}: order ${order.code} confirmed, total Rs ${Math.round(order.total)}. Pay by UPI: ${link}`);
+      payments.logEvent(order, r.sent ? 'sms_sent' : 'sms_not_sent', r.sent ? `Bill and payment link sent by SMS (${r.provider})` : `SMS not sent: ${r.reason}`);
+      store.save();
+    }
+    return publicState();
+  }));
+
+  // Twilio answers a call to the shop's number with this, which streams the call to Gemini Live.
+  app.all('/api/phone/twilio/voice', express.urlencoded({ extended: false }), (req, res) => {
+    const host = req.get('host');
+    const from = String(req.body?.From || req.query?.From || '').replace(/[^+\d]/g, '');
+    res.type('text/xml').send(`<?xml version="1.0" encoding="UTF-8"?><Response><Connect><Stream url="wss://${host}/api/phone/twilio"><Parameter name="from" value="${from}"/></Stream></Connect></Response>`);
+  });
   app.post('/api/orders/:id/paid', wrap((req) => { engine.markPaid(req.params.id); return publicState(); }));
 
   // ---- hosted payment page (test gateway) ----

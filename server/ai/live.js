@@ -9,6 +9,7 @@
 // bill before it is sent (human in the loop).
 import { WebSocketServer, WebSocket } from 'ws';
 import { Gemini } from './gemini.js';
+import { handlePhoneCall } from './phone.js';
 
 // Vertex AI and the Gemini API (API key from Google AI Studio) name the native-audio Live model differently.
 const VERTEX_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-live-2.5-flash-native-audio';
@@ -16,8 +17,8 @@ const KEY_LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-2.5-flash-native
 /** True when Gemini Live can be used: Vertex AI credentials or a Gemini API key. */
 export const liveAvailable = (ai) => Boolean(ai?.enabled && (ai.vertexReady || ai.apiKey));
 const LIVE_LOCATION = process.env.GEMINI_LIVE_LOCATION || 'us-central1';
-const MAX_SESSION_MS = Number(process.env.LIVE_MAX_SESSION_MS) || 4 * 60 * 1000;
-const MAX_SESSIONS = Number(process.env.LIVE_MAX_SESSIONS) || 3;
+export const MAX_SESSION_MS = Number(process.env.LIVE_MAX_SESSION_MS) || 4 * 60 * 1000;
+export const MAX_SESSIONS = Number(process.env.LIVE_MAX_SESSIONS) || 3;
 
 const packSize = (v) => (v.unit === 'ml' ? (v.size >= 1000 ? `${v.size / 1000} L` : `${v.size} ml`) : v.unit === 'g' ? (v.size >= 1000 ? `${v.size / 1000} kg` : `${v.size} g`) : `${v.size} ${v.unit}`);
 const rupees = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
@@ -115,6 +116,15 @@ export class LiveTools {
     this.engine = engine; this.search = search; this.store = store;
   }
 
+  /** Orders taken on a phone call carry the caller's number, so the bill can go by SMS. */
+  tagCaller(order) {
+    if (!order || !this.caller) return;
+    order.channel = 'phone';
+    const digits = String(this.caller.phone || '').replace(/\D/g, '');
+    order.customer = { ...order.customer, name: 'Phone caller', area: digits ? `+${digits.slice(0, -4).replace(/./g, '•')}${digits.slice(-4)}` : 'phone call', phone: this.caller.phone || null };
+    this.store.save();
+  }
+
   async call(name, args = {}) {
     const { engine } = this;
     if (name === 'update_order') {
@@ -123,6 +133,7 @@ export class LiveTools {
       const segs = Array.isArray(args.items) && args.items.length ? Gemini.toSegments(args.items) : null;
       await engine.customerSays(words, { source: 'voice', segs, by: 'gemini-live' });
       const order = engine.openOrder() || engine.state.orders[0];
+      this.tagCaller(order);
       return { result: describeOrder(engine, order) };
     }
     if (name === 'look_up_product') {
@@ -141,6 +152,7 @@ export class LiveTools {
     if (name === 'order_recipe_items') {
       if (!engine.state.pendingRecipe) return { result: 'There is no suggested list waiting. Ask what they want to cook or order.' };
       await engine.customerSays('Haan, order karo', { source: 'voice' });
+      this.tagCaller(engine.openOrder() || engine.state.orders[0]);
       return { result: `${describeOrder(engine, engine.openOrder() || engine.state.orders[0])}\nThe items are now in the draft order. It is NOT confirmed yet: the shopkeeper checks it and then sends the bill with a UPI link. Say that, briefly.` };
     }
     if (name === 'finish_order') {
@@ -162,49 +174,34 @@ export class LiveTools {
   }
 }
 
-/** Attach the /api/live WebSocket endpoint to the HTTP server. */
-export function attachLive(server, { ai, engine, search, store }) {
-  const wss = new WebSocketServer({ noServer: true });
-  const tools = new LiveTools({ engine, search, store });
-  let active = 0;
-
-  server.on('upgrade', (req, socket, head) => {
-    if (!req.url?.startsWith('/api/live')) return socket.destroy();
-    wss.handleUpgrade(req, socket, head, (client) => wss.emit('connection', client, req));
-  });
-
-  wss.on('connection', async (client) => {
-    const send = (m) => { if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(m)); };
-    if (!liveAvailable(ai)) { send({ type: 'error', message: 'Gemini Live needs GEMINI_API_KEY (or Vertex AI). Without a key, Talk live uses the browser\'s hands-free mode.' }); return client.close(); }
-    const vertex = Boolean(ai.vertexReady);
-    const LIVE_MODEL = vertex ? VERTEX_LIVE_MODEL : KEY_LIVE_MODEL;
-    const where = vertex ? LIVE_LOCATION : 'Gemini API';
-    if (active >= MAX_SESSIONS) { send({ type: 'error', message: 'Too many live calls right now. Try again in a minute.' }); return client.close(); }
-    active += 1;
-
-    let upstream;
-    const started = Date.now();
-    const end = (why) => {
-      if (why) send({ type: 'ended', reason: why });
-      try { upstream?.close(); } catch {}
-      try { client.close(); } catch {}
-    };
-    const timer = setTimeout(() => end('Live calls are limited to a few minutes in this demo.'), MAX_SESSION_MS);
-    client.on('close', () => { clearTimeout(timer); active -= 1; try { upstream?.close(); } catch {} });
-
+/**
+ * Opens one Gemini Live session and runs the order tools when Gemini calls them.
+ * Used by the browser's Talk live (/api/live) and by phone calls (/api/phone/*).
+ * `on` receives: ready, audio(base64 PCM 24 kHz), interrupted, heard, said, turnComplete, tool, state, error, ended.
+ */
+export function openGeminiLive({ ai, store, tools, instruction = '' }, on) {
+  const vertex = Boolean(ai.vertexReady);
+  const LIVE_MODEL = vertex ? VERTEX_LIVE_MODEL : KEY_LIVE_MODEL;
+  const where = vertex ? LIVE_LOCATION : 'Gemini API';
+  const started = Date.now();
+  let upstream;
+  let closed = false;
+  const session = {
+    sendAudio16k(base64) { if (upstream?.readyState === WebSocket.OPEN) upstream.send(JSON.stringify({ realtimeInput: { audio: { data: base64, mimeType: 'audio/pcm;rate=16000' } } })); },
+    sendText(text) { if (upstream?.readyState === WebSocket.OPEN) upstream.send(JSON.stringify({ realtimeInput: { text: String(text).slice(0, 500) } })); },
+    audioEnd() { if (upstream?.readyState === WebSocket.OPEN) upstream.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); },
+    close() { closed = true; try { upstream?.close(); } catch {} },
+  };
+  (async () => {
     try {
       if (vertex) {
         const token = await ai.accessToken();
-        const host = `${LIVE_LOCATION}-aiplatform.googleapis.com`;
-        upstream = new WebSocket(`wss://${host}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`, { headers: { Authorization: `Bearer ${token}` } });
+        upstream = new WebSocket(`wss://${LIVE_LOCATION}-aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent`, { headers: { Authorization: `Bearer ${token}` } });
       } else {
         upstream = new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(ai.apiKey)}`);
       }
-    } catch (e) {
-      send({ type: 'error', message: `Could not start Gemini Live: ${e.message}` });
-      return end();
-    }
-
+    } catch (e) { on.error?.(`Could not start Gemini Live: ${e.message}`); on.ended?.(); return; }
+    if (closed) { try { upstream.close(); } catch {} return; }
     upstream.on('open', () => {
       upstream.send(JSON.stringify({
         setup: {
@@ -213,7 +210,7 @@ export function attachLive(server, { ai, engine, search, store }) {
             responseModalities: ['AUDIO'],
             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: process.env.GEMINI_LIVE_VOICE || 'Puck' } } },
           },
-          systemInstruction: { parts: [{ text: SYSTEM(store.state.shop?.name || 'Sharma Kirana Store') }] },
+          systemInstruction: { parts: [{ text: SYSTEM(store.state.shop?.name || 'Sharma Kirana Store') + instruction }] },
           tools: TOOLS,
           inputAudioTranscription: {},
           outputAudioTranscription: {},
@@ -224,20 +221,17 @@ export function attachLive(server, { ai, engine, search, store }) {
         },
       }));
     });
-
     upstream.on('message', async (raw) => {
       let msg;
       try { msg = JSON.parse(raw.toString()); } catch { return; }
-      if (msg.setupComplete) return send({ type: 'ready', model: LIVE_MODEL, location: where });
+      if (msg.setupComplete) return on.ready?.({ model: LIVE_MODEL, location: where });
       const sc = msg.serverContent;
       if (sc) {
-        if (sc.interrupted) send({ type: 'interrupted' });
-        if (sc.inputTranscription?.text) send({ type: 'heard', text: sc.inputTranscription.text });
-        if (sc.outputTranscription?.text) send({ type: 'said', text: sc.outputTranscription.text });
-        for (const p of sc.modelTurn?.parts || []) {
-          if (p.inlineData?.data) send({ type: 'audio', data: p.inlineData.data, mimeType: p.inlineData.mimeType });
-        }
-        if (sc.turnComplete) send({ type: 'turnComplete' });
+        if (sc.interrupted) on.interrupted?.();
+        if (sc.inputTranscription?.text) on.heard?.(sc.inputTranscription.text);
+        if (sc.outputTranscription?.text) on.said?.(sc.outputTranscription.text);
+        for (const p of sc.modelTurn?.parts || []) if (p.inlineData?.data) on.audio?.(p.inlineData.data, p.inlineData.mimeType);
+        if (sc.turnComplete) on.turnComplete?.();
       }
       if (msg.toolCall?.functionCalls?.length) {
         const responses = [];
@@ -245,28 +239,63 @@ export function attachLive(server, { ai, engine, search, store }) {
           const t0 = Date.now();
           let response;
           try { response = await tools.call(fc.name, fc.args || {}); } catch (e) { response = { result: `Error: ${e.message}` }; }
-          send({ type: 'tool', name: fc.name, args: fc.args || {}, ms: Date.now() - t0 });
+          on.tool?.({ name: fc.name, args: fc.args || {}, ms: Date.now() - t0 });
           responses.push({ id: fc.id, name: fc.name, response });
         }
         if (upstream.readyState === WebSocket.OPEN) upstream.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-        send({ type: 'state' });
+        on.state?.();
       }
-      if (msg.goAway) end('Gemini Live asked to end the session.');
+      if (msg.goAway) { on.error?.('Gemini Live asked to end the session.'); session.close(); }
     });
     upstream.on('close', (code, reason) => {
-      if (Date.now() - started < 3000 && code !== 1000) send({ type: 'error', message: `Gemini Live closed: ${reason.toString().slice(0, 160) || code}` });
-      end();
+      if (Date.now() - started < 3000 && code !== 1000) on.error?.(`Gemini Live closed: ${reason.toString().slice(0, 160) || code}`);
+      on.ended?.();
     });
-    upstream.on('error', (e) => { send({ type: 'error', message: `Gemini Live error: ${e.message}` }); end(); });
+    upstream.on('error', (e) => { on.error?.(`Gemini Live error: ${e.message}`); });
+  })();
+  return session;
+}
 
+/** Attach the /api/live WebSocket endpoint (browser) and the phone-call endpoints to the HTTP server. */
+export function attachLive(server, { ai, engine, search, store }) {
+  const wss = new WebSocketServer({ noServer: true });
+  const tools = new LiveTools({ engine, search, store });
+  const sessions = { active: 0 };
+
+  server.on('upgrade', (req, socket, head) => {
+    if (req.url?.startsWith('/api/phone/')) return wss.handleUpgrade(req, socket, head, (ws) => handlePhoneCall(ws, req, { ai, engine, store, tools, sessions }));
+    if (!req.url?.startsWith('/api/live')) return socket.destroy();
+    wss.handleUpgrade(req, socket, head, (client) => handleBrowser(client));
+  });
+
+  function handleBrowser(client) {
+    const send = (m) => { if (client.readyState === WebSocket.OPEN) client.send(JSON.stringify(m)); };
+    if (!liveAvailable(ai)) { send({ type: 'error', message: 'Gemini Live needs GEMINI_API_KEY (or Vertex AI). Without a key, Talk live uses the browser\'s hands-free mode.' }); return client.close(); }
+    if (sessions.active >= MAX_SESSIONS) { send({ type: 'error', message: 'Too many live calls right now. Try again in a minute.' }); return client.close(); }
+    sessions.active += 1;
+    let live;
+    const end = (why) => { if (why) send({ type: 'ended', reason: why }); live?.close(); try { client.close(); } catch {} };
+    const timer = setTimeout(() => end('Live calls are limited to a few minutes in this demo.'), MAX_SESSION_MS);
+    client.on('close', () => { clearTimeout(timer); sessions.active -= 1; live?.close(); });
+    live = openGeminiLive({ ai, store, tools }, {
+      ready: (r) => send({ type: 'ready', ...r }),
+      audio: (data, mimeType) => send({ type: 'audio', data, mimeType }),
+      interrupted: () => send({ type: 'interrupted' }),
+      heard: (text) => send({ type: 'heard', text }),
+      said: (text) => send({ type: 'said', text }),
+      turnComplete: () => send({ type: 'turnComplete' }),
+      tool: (t) => send({ type: 'tool', ...t }),
+      state: () => send({ type: 'state' }),
+      error: (message) => send({ type: 'error', message }),
+      ended: () => end(),
+    });
     client.on('message', (raw) => {
       let m;
       try { m = JSON.parse(raw.toString()); } catch { return; }
-      if (upstream?.readyState !== WebSocket.OPEN) return;
-      if (m.type === 'audio' && m.data) upstream.send(JSON.stringify({ realtimeInput: { audio: { data: m.data, mimeType: 'audio/pcm;rate=16000' } } }));
-      if (m.type === 'audioEnd') upstream.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } }));
-      if (m.type === 'text' && m.text) upstream.send(JSON.stringify({ realtimeInput: { text: String(m.text).slice(0, 500) } }));
+      if (m.type === 'audio' && m.data) live.sendAudio16k(m.data);
+      if (m.type === 'audioEnd') live.audioEnd();
+      if (m.type === 'text' && m.text) live.sendText(m.text);
     });
-  });
+  }
   return wss;
 }
