@@ -282,7 +282,52 @@ function renderOwner() {
   else if (ui.ownerTab === 'catalogue') body.replaceChildren(renderCatalogue());
   else if (ui.ownerTab === 'festivals') body.replaceChildren(renderFestivals());
   else if (ui.ownerTab === 'stock') body.replaceChildren(renderStock());
+  else if (ui.ownerTab === 'report') body.replaceChildren(renderReport());
   else body.replaceChildren(renderInbox());
+}
+
+// ---------- weekly sales report (owner) ----------
+async function loadReport(lang = ui.festLang || 'hinglish') {
+  // Numbers and built-in tips first (instant), then Gemini's friendlier tips when ready.
+  if (!ui.report || ui.report === 'loading') { ui.report = 'loading'; if (ui.ownerTab === 'report') renderOwner(); }
+  try { ui.report = await api(`/api/owner/report?lang=${lang}&ai=0`); } catch { ui.report = null; }
+  if (ui.ownerTab === 'report') renderOwner();
+  try {
+    const better = await api(`/api/owner/report?lang=${lang}`);
+    if ((ui.festLang || 'hinglish') === lang && better.tipsBy === 'gemini') { ui.report = better; if (ui.ownerTab === 'report') renderOwner(); }
+  } catch { /* keep built-in tips */ }
+}
+function renderReport() {
+  const langs = h('div', { class: 'fest-langs', role: 'group', 'aria-label': 'Language' },
+    FEST_LANGS.map(([code, label]) => h('button', { type: 'button', class: `chip-btn ${(ui.festLang || 'hinglish') === code ? 'on' : ''}`, onclick: () => { ui.festLang = code; loadReport(code); loadStock(code); loadFestivals(code); } }, label)));
+  const r = ui.report;
+  if (!r) { loadReport(); return h('div', { class: 'empty' }, 'Loading this week…'); }
+  if (r === 'loading') return h('div', null, langs, h('div', { class: 'empty' }, 'Preparing your weekly report…'));
+  const max = Math.max(1, ...r.byDay.map((d) => d.sales));
+  const stat = (label, value, sub) => h('div', { class: 'rp-stat' }, h('small', null, label), h('strong', null, value), sub ? h('span', { class: `rp-sub ${String(sub).startsWith('-') ? 'down' : 'up'}` }, sub) : null);
+  return h('div', { class: 'fest' }, langs,
+    r.includesSample ? h('div', { class: 'rp-sample' }, 'Includes sample sales for the demo shop. Real confirmed orders are added automatically.') : null,
+    h('div', { class: 'rp-stats' },
+      stat('Sales, last 7 days', rupees(r.sales), r.change === null ? null : `${r.change >= 0 ? '+' : ''}${r.change}% vs last week`),
+      stat('Orders', String(r.orders)),
+      stat('Average order', rupees(r.avgOrder)),
+      stat('Busiest time', r.peakHours || '–')),
+    h('section', { class: 'fest-card' },
+      h('h3', null, 'Sales by day'),
+      h('div', { class: 'rp-bars', role: 'img', 'aria-label': r.byDay.map((d) => `${d.date}: ${rupees(d.sales)}`).join(', ') },
+        r.byDay.map((d) => h('div', { class: 'rp-bar' },
+          h('span', { class: 'rp-val' }, rupees(d.sales)),
+          h('div', { class: 'rp-fill', style: `height:${Math.round((d.sales / max) * 100)}%` }),
+          h('small', null, new Date(`${d.date}T12:00:00+05:30`).toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })))))),
+    h('section', { class: 'fest-card' },
+      h('div', { class: 'fest-head' }, h('h3', null, r.tipsBy === 'gemini' ? 'Tips for you (Gemini)' : 'Tips for you'),
+        h('button', { type: 'button', class: 'btn small', onclick: (e) => speakIn(r.tips.join(' '), ui.festLang || 'hinglish', e.currentTarget) }, '🔊 Listen')),
+      h('ul', { class: 'rp-tips' }, r.tips.map((tip) => h('li', null, tip)))),
+    h('div', { class: 'fest-cols' },
+      h('section', { class: 'fest-card' }, h('h4', null, 'Best sellers'), h('ol', { class: 'rp-list' }, r.top.map((x) => h('li', null, x.name, h('span', { class: 'muted' }, ` · ${rupees(x.sales)}`))))),
+      h('section', { class: 'fest-card' }, h('h4', null, 'Asked for, but you don\'t stock'), r.missed.length ? h('ul', { class: 'rp-list' }, r.missed.map((m) => h('li', null, m.item, h('span', { class: 'muted' }, ` · ${m.times}×`)))) : h('p', { class: 'muted' }, 'Nothing missed this week.')),
+      h('section', { class: 'fest-card' }, h('h4', null, 'Reorder for next week'), r.reorder.length ? h('ul', { class: 'rp-list' }, r.reorder.map((x) => h('li', null, `${x.name}: ${x.qty} ${x.unit}`))) : h('p', { class: 'muted' }, 'Shelf covers next week.')),
+      h('section', { class: 'fest-card' }, h('h4', null, 'Did not sell this week'), r.slow.length ? h('ul', { class: 'rp-list' }, r.slow.map((x) => h('li', null, x))) : h('p', { class: 'muted' }, 'Everything sold.'))));
 }
 
 // ---------- stock and expiry alerts (owner) ----------

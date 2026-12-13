@@ -11,6 +11,7 @@ import { PaymentService, renderPayPage } from './payments/service.js';
 import { attachLive, LiveTools, liveAvailable } from './ai/live.js';
 import { festivalTips } from './core/festivals.js';
 import { stockAlerts, restock, removeExpired } from './core/inventory.js';
+import { weeklyReport } from './core/reports.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -135,6 +136,22 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
     await search.setCatalogue(store.state.products);
     store.save();
     return publicState();
+  }));
+
+  // Weekly sales report: numbers from code; Gemini (if connected) only rewords the tips.
+  const tipCache = new Map();
+  app.get('/api/owner/report', wrap(async (req) => {
+    const lang = String(req.query.lang || 'hinglish');
+    const report = weeklyReport(store.state, { lang });
+    report.tipsBy = 'built-in';
+    if (ai.enabled && ai.reportTips && req.query.ai !== '0') {
+      const key = `${lang}|${report.sales}|${report.orders}|${report.missed.map((m) => m.item).join(',')}`;
+      try {
+        const tips = tipCache.get(key) || await Promise.race([ai.reportTips({ sales: report.sales, orders: report.orders, avgOrder: report.avgOrder, changeVsLastWeekPct: report.change, peakHours: report.peakHours, top: report.top.map((x) => x.name), askedButNotStocked: report.missed, didNotSell: report.slow, reorder: report.reorder, repeatCustomers: report.repeatCustomers }, lang), new Promise((r) => setTimeout(() => r(null), 9000))]);
+        if (tips?.length) { tipCache.set(key, tips); report.tips = tips; report.tipsBy = 'gemini'; }
+      } catch { /* keep built-in tips */ }
+    }
+    return report;
   }));
 
   // Festival stock tips for the owner, in their language (?lang=hinglish|hi|kn|en).

@@ -211,6 +211,16 @@ Return JSON only: {"dish":"<dish name in English, title case>","servings":<numbe
     return audio;
   }
 
+  /** Rewrites the report's facts as short, friendly tips in the owner's language. Facts only, no new numbers. */
+  async reportTips(facts, lang) {
+    const language = { hi: 'Hindi in Devanagari script', kn: 'Kannada in Kannada script', en: 'simple Indian English', hinglish: 'Hinglish (Hindi in Latin script)' }[lang] || 'Hinglish (Hindi in Latin script)';
+    const out = await this.call([{ text: `You advise the owner of a small Indian kirana shop. Rewrite these weekly facts as 4 to 5 short, warm, practical tips in ${language}, speaking to the owner directly.
+Use ONLY the numbers and items given; never invent numbers, items or percentages. Each tip is one sentence.
+Facts: ${JSON.stringify(facts)}
+Return JSON only: {"tips":["..."]}` }]);
+    return Array.isArray(out.tips) ? out.tips.map(String).filter(Boolean).slice(0, 5) : null;
+  }
+
   async transcribe(base64Audio, mimeType) {
     const r = await this.voiceNote(base64Audio, mimeType);
     return { transcript: r.transcript, clear: r.clear };

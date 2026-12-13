@@ -87,3 +87,18 @@ test('stock: restock clears the alert; expired stock can be removed', async () =
   assert.ok(!a.expired.some((x) => x.productId === 'amul-cream'));
   assert.match(a.summary, /स्टॉक अपडेट/);
 });
+
+test('weekly report: numbers from orders, missed requests, reorder, tips in the owner\'s language', async () => {
+  const { weeklyReport } = await import('../server/core/reports.js');
+  const { engine } = await fresh();
+  const r = weeklyReport(engine.state, { lang: 'hi' });
+  assert.ok(r.orders > 0 && r.sales > 0);
+  assert.equal(r.includesSample, true);
+  assert.equal(r.byDay.length, 7);
+  assert.ok(r.top.length > 0);
+  assert.match(r.tips[0], /इस हफ्ते/);
+  const before = r.sales;
+  await engine.customerSays('2 kilo chawal', { source: 'voice' });
+  await engine.confirmOrder(engine.openOrder().id);
+  assert.ok(weeklyReport(engine.state).sales > before, 'a confirmed order adds to this week');
+});

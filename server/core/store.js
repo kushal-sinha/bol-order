@@ -4,16 +4,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { seedStock } from './inventory.js';
+import { sampleHistory } from './reports.js';
 
 const SEED = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'seed-catalogue.json');
 
 export function freshState() {
   const seed = JSON.parse(fs.readFileSync(SEED, 'utf8'));
+  const products = seedStock(seed.products);
   return {
     version: 1,
     shop: seed.shop,
     customer: { name: 'Mrs. Rao', phone: '+91 98xxxx2210', area: 'Jayanagar' },
-    products: seedStock(seed.products),
+    products,
+    history: sampleHistory(products),
     orders: [],
     thread: [],
     inbox: [],
@@ -29,7 +32,7 @@ export class Store {
 
   load() {
     if (this.file && fs.existsSync(this.file)) {
-      try { const st = JSON.parse(fs.readFileSync(this.file, 'utf8')); seedStock(st.products || []); return st; } catch { /* corrupt file: start fresh */ }
+      try { const st = JSON.parse(fs.readFileSync(this.file, 'utf8')); seedStock(st.products || []); st.history ||= sampleHistory(st.products || []); return st; } catch { /* corrupt file: start fresh */ }
     }
     return freshState();
   }
