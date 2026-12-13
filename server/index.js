@@ -156,6 +156,21 @@ export async function createApp({ dataDir = process.env.DATA_DIR, opensearchUrl 
 
   // Festival stock tips for the owner, in their language (?lang=hinglish|hi|kn|en).
   app.get('/api/owner/festivals', wrap(async (req) => ({ festivals: await festivalTips({ lang: String(req.query.lang || 'hinglish'), search }) })));
+  // Pilot sign-ups from the landing page (/home). Written to the server log, which survives demo resets.
+  const pilotSeen = new Map();
+  app.post('/api/pilot', wrap(async (req) => {
+    const b = req.body || {};
+    if (b.website) return { ok: true }; // bot trap
+    const clean = (v, n) => String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, n);
+    const lead = { shop: clean(b.shop, 80), name: clean(b.name, 60), phone: String(b.phone || '').replace(/\D/g, '').slice(-10), area: clean(b.area, 80), lang: clean(b.lang, 20), pageLang: clean(b.pageLang, 5) };
+    if (!lead.shop || !lead.name || !lead.area || !/^[6-9]\d{9}$/.test(lead.phone)) throw Object.assign(new Error('Please fill in all the details.'), { status: 400 });
+    const ip = req.ip || 'x'; const now = Date.now();
+    if (now - (pilotSeen.get(ip) || 0) < 10000) throw Object.assign(new Error('Please wait a moment.'), { status: 429 });
+    pilotSeen.set(ip, now);
+    console.log(`PILOT_SIGNUP ${JSON.stringify({ ...lead, at: new Date(now).toISOString() })}`);
+    return { ok: true };
+  }));
+
   app.post('/api/customer/finish', wrap(async () => ({ result: (await liveTools.call('finish_order')).result, state: publicState() })));
   app.post('/api/customer/unclear', wrap(() => { engine.customerUnclear(); return publicState(); }));
 
