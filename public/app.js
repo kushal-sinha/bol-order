@@ -70,11 +70,13 @@ function setState(s) {
 const stampOf = (s) => `${s.thread.length}|${s.orders.map((o) => `${o.id}:${o.updatedAt}:${o.status}`).join(',')}|${s.products.length}|${s.inbox.length}|${JSON.stringify(s.status)}`;
 
 // ---------- customer actions ----------
+/** State from something the customer did in this tab: its reply may be read aloud. */
+function customerSet(s) { ui.customerTurn = true; setState(s); }
 async function sendCustomer(text, source = 'text') {
   if (!text.trim() || ui.busy) return;
   ui.busy = true;
   const t0 = performance.now();
-  try { setState(await api('/api/customer/message', { text, source })); showLatency(performance.now() - t0, 'reply'); }
+  try { customerSet(await api('/api/customer/message', { text, source })); showLatency(performance.now() - t0, 'reply'); }
   catch (e) { toast(e.message, 'error'); }
   finally { ui.busy = false; }
 }
@@ -106,8 +108,8 @@ function startCustomerVoice() {
       onInterim: (t) => { $('interim').textContent = t; },
       onError: (m) => toast(m, 'error'),
       onFinal: async (text, { confidence, heard }) => {
-        if (!text) { if (heard) await api('/api/customer/unclear', {}).then(setState).catch(() => {}); return; }
-        if (confidence !== null && confidence < 0.35) { setState(await api('/api/customer/unclear', {})); return; }
+        if (!text) { if (heard) await api('/api/customer/unclear', {}).then(customerSet).catch(() => {}); return; }
+        if (confidence !== null && confidence < 0.35) { customerSet(await api('/api/customer/unclear', {})); return; }
         sendCustomer(text, 'voice');
       },
     });
@@ -116,12 +118,12 @@ function startCustomerVoice() {
       onState: (on) => { show(on); if (on) { $('listeningLabel').textContent = 'Recording voice note…'; $('interim').textContent = 'Gemini will listen to it, like a WhatsApp voice note. Release to send.'; } },
       onError: (m) => toast(m, 'error'),
       onFinal: async (payload) => {
-        if (!payload) { setState(await api('/api/customer/unclear', {})); return; }
+        if (!payload) { customerSet(await api('/api/customer/unclear', {})); return; }
         try {
           toast('Gemini is listening to the voice note…');
           const t0 = performance.now();
           const r = await api('/api/customer/voice-note', payload);
-          setState(r.state);
+          customerSet(r.state);
           showLatency(performance.now() - t0, 'Gemini heard the voice note in');
         } catch (e) { toast(e.message, 'error'); }
       },
@@ -256,7 +258,9 @@ function renderChat() {
   ui.spokenUpTo = thread.length;
   // Never read chat aloud during a Gemini Live call or just after one: Gemini already said it.
   const nearCall = ui.live || live?.active || Date.now() - (ui.liveEndedAt || 0) < 20000;
-  if (fresh.length && ui.interacted && !nearCall) {
+  const mine = ui.customerTurn;
+  ui.customerTurn = false;
+  if (fresh.length && mine && ui.interacted && !nearCall) {
     speak(replyText(fresh), $('ttsToggle').checked);
   }
 }
@@ -838,7 +842,8 @@ async function boot() {
   setInterval(async () => {
     try {
       const s = await api('/api/state');
-      if (stampOf(s) !== ui.stamp) setState(s);
+      // Background updates never speak: only the tab where the customer is ordering reads replies aloud.
+      if (stampOf(s) !== ui.stamp) { ui.spokenUpTo = s.thread.length; setState(s); }
     } catch { /* offline: keep current view */ }
   }, 4000);
 }
